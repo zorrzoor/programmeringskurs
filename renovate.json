@@ -46,6 +46,11 @@
       "groupName": "npm"
     },
     {
+      "description": "No release age for Playwright (#237): the image on MCR has no release timestamp, so Renovate takes it at once (timestamp-optional), while @playwright/test waited three days and the npm PR failed check-repo.sh. Both now move in the same run",
+      "matchPackageNames": ["mcr.microsoft.com/playwright", "@playwright/test", "playwright", "playwright-core"],
+      "minimumReleaseAge": null
+    },
+    {
       "matchManagers": ["dockerfile"],
       "groupName": "base-images"
     }
