@@ -26,8 +26,8 @@ räkna om (#193):
 - `KUBECTL_VERSION` och `-kubernetes-version` (CI, `scripts/validate-deploy.sh`) följer k3s i klustret och höjs när det
   uppgraderas (k3s_hosting).
 - `KUBECONFORM_VERSION` med `KUBECONFORM_SHA256` i CI: kontrollsumman måste räknas om med versionen.
-- `EE_IMAGE` (`make validate`) pekar på minor-taggen `1.6` av den gemensamma EE:n, utan digest: den används bara för
-  att validera manifesten lokalt.
 
-Playwright-imagen i `Makefile` och flux-CLI:t i CI följs av Renovate. Imagen höjs i samma PR som `@playwright/test`, och
-`make lint` fallerar om versionerna skiljer sig.
+Playwright-imagen och den gemensamma EE:n (`EE_IMAGE`, `make validate`) i `Makefile` och flux-CLI:t i CI följs av
+Renovate. Playwright-imagen höjs i samma PR som `@playwright/test`, och `make lint` fallerar om versionerna skiljer sig.
+EE:n är låst till exakt version (X.Y.Z) som i övriga repon, utan digest: den används bara för att validera manifesten
+lokalt.
