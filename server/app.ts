@@ -1,7 +1,7 @@
 // HTTP handler: the JSON API for names and progress, plus the static files of the course.
 // No dependencies. Requests are logged as one JSON line without names (they are personal).
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { createHash, randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
@@ -35,13 +35,18 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
-// Pyodide needs WebAssembly compilation ('wasm-unsafe-eval') and a worker; nothing else leaves the origin. No inline styles
-// (#250): CodeMirror adds its styles as constructed style sheets, which style-src does not block. The browser tests fail on
+// Pyodide needs WebAssembly compilation ('wasm-unsafe-eval') and a worker; nothing else leaves the origin. No 'unsafe-inline'
+// (#250): CodeMirror's <style> tags carry a nonce, fresh in every page (see NONCE_PLACEHOLDER). The browser tests fail on
 // any CSP violation (tests/browser/csp.ts).
+const csp = (styleSrc: string) =>
+  `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src ${styleSrc}; img-src 'self' data:; ` +
+  "worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+// A page containing this gets it replaced by a random nonce, which its CSP then allows for <style> tags (web/index.html).
+export const NONCE_PLACEHOLDER = "__CSP_NONCE__";
+
 const SECURITY_HEADERS = {
-  "content-security-policy":
-    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; " +
-    "worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "content-security-policy": csp("'self'"),
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
@@ -328,6 +333,23 @@ export function createHandler(opts: Options): (req: IncomingMessage, res: Server
       info = await stat(file).catch(() => null);
     }
     if (!info?.isFile()) throw new HttpError(404, "saknas", "Sidan finns inte.");
+    // A page with a nonce placeholder is never the same twice: no ETag, no 304.
+    if (extname(file) === ".html") {
+      const html = await readFile(file, "utf8");
+      if (html.includes(NONCE_PLACEHOLDER)) {
+        const nonce = randomBytes(16).toString("base64");
+        const body = Buffer.from(html.replaceAll(NONCE_PLACEHOLDER, nonce));
+        res.writeHead(200, {
+          ...SECURITY_HEADERS,
+          "content-security-policy": csp(`'self' 'nonce-${nonce}'`),
+          "content-type": TYPES[".html"],
+          "content-length": body.length,
+          "cache-control": "no-store",
+        });
+        res.end(req.method === "HEAD" ? undefined : body);
+        return "static";
+      }
+    }
     // Content-hashed file names (Vite: index-D7mG7dK_.js, or 12 hex digits) never change: cache them for a year.
     // Validators for the rest (Pyodide's files are big): the browser asks, the server answers 304 when unchanged.
     const etag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;

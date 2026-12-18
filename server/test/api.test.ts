@@ -324,6 +324,22 @@ describe("static files and headers", () => {
     assert.equal((await fetch(base + "/", { headers: { "if-none-match": 'W/"0-0"' } })).status, 200);
   });
 
+  test("a page with the nonce placeholder gets a fresh nonce, allowed for styles by its CSP (#250)", async () => {
+    mkdirSync(join(dir, "web", "nonce"), { recursive: true });
+    writeFileSync(join(dir, "web", "nonce", "index.html"), '<meta name="csp-nonce" content="__CSP_NONCE__">');
+    const nonces = [];
+    for (let i = 0; i < 2; i++) {
+      const r = await call("GET", "/nonce/");
+      const nonce = /content="([A-Za-z0-9+/=]{24})"/.exec(r.body as string)?.[1];
+      assert.ok(nonce, "the placeholder is replaced");
+      assert.match(r.headers.get("content-security-policy") ?? "", new RegExp(`style-src 'self' 'nonce-${nonce.replace(/[+/=]/g, "\\$&")}';`));
+      assert.equal(r.headers.get("etag"), null);
+      assert.equal(r.headers.get("cache-control"), "no-store");
+      nonces.push(nonce);
+    }
+    assert.notEqual(nonces[0], nonces[1]);
+  });
+
   test("hashed assets are cached for a long time", async () => {
     const r = await call("GET", "/assets/app-0123456789ab.js");
     assert.equal(r.headers.get("content-type"), "text/javascript; charset=utf-8");
