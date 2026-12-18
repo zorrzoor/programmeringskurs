@@ -35,11 +35,13 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
-// Pyodide needs WebAssembly compilation ('wasm-unsafe-eval') and a worker; nothing else leaves the origin.
+// Pyodide needs WebAssembly compilation ('wasm-unsafe-eval') and a worker; nothing else leaves the origin. No inline styles
+// (#250): CodeMirror adds its styles as constructed style sheets, which style-src does not block. The browser tests fail on
+// any CSP violation (tests/browser/csp.ts).
 const SECURITY_HEADERS = {
   "content-security-policy":
-    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
-    "worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; " +
+    "worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",

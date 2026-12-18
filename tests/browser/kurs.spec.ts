@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./csp.ts";
 
 // One learner through the real site: pick a name, read, answer, run Python in the worker, get an explained error,
 // answer input(), stop a program that never ends, and pick the progress up again on another device.

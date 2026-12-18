@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./csp.ts";
 
 // The public instance (KURS_LAGE=publik, scripts/browser-test.sh starts it): a code per name, warnings, no personal greeting.
 const url = process.env.E2E_URL_PUBLIK;

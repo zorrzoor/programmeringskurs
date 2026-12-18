@@ -303,7 +303,11 @@ describe("static files and headers", () => {
     const r = await call("GET", "/");
     assert.equal(r.status, 200);
     assert.equal(r.body, "<h1>Kurs</h1>");
-    assert.match(r.headers.get("content-security-policy") ?? "", /default-src 'self'/);
+    const csp = r.headers.get("content-security-policy") ?? "";
+    assert.match(csp, /default-src 'self'/);
+    // #250: no inline anything, and forms only post to this site
+    assert.doesNotMatch(csp, /'unsafe-inline'|'unsafe-eval'|'unsafe-hashes'/);
+    assert.match(csp, /form-action 'self'/);
     assert.equal(r.headers.get("x-content-type-options"), "nosniff");
     assert.equal(r.headers.get("cache-control"), "no-cache");
   });
