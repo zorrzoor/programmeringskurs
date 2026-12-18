@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./csp.ts";
 
 // Accessibility and appearance (#12): axe on every kind of page, in light and dark colours and at every text size,
 // no sideways scrolling on a narrow phone, the display settings are kept, and a whole exercise can be done with the

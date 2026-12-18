@@ -45,6 +45,8 @@ export const skapaCodeMirror: EditorFabrik = (foralder, valj) => {
         syntaxHighlighting(farger),
         EditorState.readOnly.of(Boolean(valj.skrivskyddad)),
         EditorView.contentAttributes.of({ "aria-label": valj.etikett, "aria-multiline": "true" }),
+        // CodeMirror adds its styles as <style> tags; the CSP lets only those with this page's nonce in (#250).
+        EditorView.cspNonce.of(document.querySelector<HTMLMetaElement>('meta[name="csp-nonce"]')?.content ?? ""),
         keymap.of([
           { key: "Escape", run: () => ((tabFlyttarFokus = true), false) },
           { key: "Tab", run: (v) => (tabFlyttarFokus ? ((tabFlyttarFokus = false), false) : indentWithTab.run?.(v) ?? false), shift: (v) => (tabFlyttarFokus ? false : indentWithTab.shift?.(v) ?? false) },
