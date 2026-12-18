@@ -86,6 +86,20 @@ describe("names", () => {
   });
 });
 
+describe("security.txt", () => {
+  // #248: plain text with a contact and an Expires less than a year ahead. Fails a month before it runs out (RFC 9116).
+  test("is served as plain text and does not run out", async () => {
+    const r = await call("GET", "/.well-known/security.txt");
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get("content-type") ?? "", /^text\/plain/);
+    const fields = new Map((r.body as string).trim().split("\n").map((l) => l.split(": ", 2) as [string, string]));
+    assert.match(fields.get("Contact") ?? "", /^https:\/\//);
+    const left = Date.parse(fields.get("Expires") ?? "") - Date.now();
+    assert.ok(left > 30 * 24 * 3600_000, "security.txt löper ut: flytta Expires");
+    assert.ok(left < 365 * 24 * 3600_000, "Expires får ligga högst ett år fram");
+  });
+});
+
 describe("progress", () => {
   before(async () => {
     await call("POST", "/api/namn", { namn: "Fia" });
