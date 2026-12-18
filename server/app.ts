@@ -48,6 +48,18 @@ const SECURITY_HEADERS = {
   "cross-origin-embedder-policy": "require-corp",
 };
 
+// security.txt (RFC 9116, #248): where to report a vulnerability, the same place as SECURITY.md. Expires must be less than a
+// year ahead; a test fails a month before it runs out, so it is renewed in time.
+export const SECURITY_TXT = [
+  "Contact: https://github.com/zorrzoor/programmeringskurs/security/advisories/new",
+  "Policy: https://github.com/zorrzoor/programmeringskurs/blob/main/SECURITY.md",
+  "Expires: 2027-11-30T23:00:00.000Z",
+  "Preferred-Languages: sv, en",
+  "Canonical: https://kursen.feuerliden.se/.well-known/security.txt",
+  "Canonical: https://kurs.feuerliden.se/.well-known/security.txt",
+  "",
+].join("\n");
+
 export interface Options {
   store: Store;
   webDir: string;
@@ -335,6 +347,14 @@ export function createHandler(opts: Options): (req: IncomingMessage, res: Server
     return "static";
   }
 
+  function securityTxt(req: IncomingMessage, res: ServerResponse): string {
+    if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "metod", "Metoden stöds inte.");
+    const body = Buffer.from(SECURITY_TXT);
+    res.writeHead(200, { ...SECURITY_HEADERS, "content-type": TYPES[".txt"], "content-length": body.length, "cache-control": "no-cache" });
+    res.end(req.method === "HEAD" ? undefined : body);
+    return "security.txt";
+  }
+
   return (req, res) => {
     const started = now();
     const url = new URL(req.url ?? "/", "http://localhost");
@@ -342,6 +362,8 @@ export function createHandler(opts: Options): (req: IncomingMessage, res: Server
     const run = async () => {
       if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
         route = await api(req, res, url.pathname.replace(/\/+$/, "").split("/"));
+      } else if (url.pathname === "/.well-known/security.txt") {
+        route = securityTxt(req, res);
       } else {
         route = await serveStatic(req, res, url.pathname);
       }
