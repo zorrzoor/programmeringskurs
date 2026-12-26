@@ -381,9 +381,11 @@ export function createHandler(opts: Options): (req: IncomingMessage, res: Server
 
   return (req, res) => {
     const started = now();
-    const url = new URL(req.url ?? "/", "http://localhost");
     let route = "?";
     const run = async () => {
+      // Parsed in here: an address that cannot be parsed must give a 400, not an uncaught error that ends the process.
+      const url = URL.parse(req.url ?? "/", "http://localhost");
+      if (!url) throw new HttpError(400, "ogiltig-adress", "Adressen går inte att läsa.");
       if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
         route = await api(req, res, url.pathname.replace(/\/+$/, "").split("/"));
       } else if (url.pathname === "/.well-known/security.txt") {

@@ -47,7 +47,7 @@ export function startApp(
   rot.replaceChildren(
     h("a", { class: "hoppa", href: "#innehall" }, "Hoppa till innehållet"),
     h("header", { class: "topp" }, h("a", { class: "logga", href: "#/" }, h("img", { class: "ikon", src: ikonUrl, alt: "", width: "32", height: "32" }), "Programmeringskurs"), h("nav", { class: "meny", "aria-label": "Hjälp" }, h("a", { href: "#/ordlista" }, "Ordlista"), h("a", { href: "#/fastnat" }, "Jag har fastnat"), ...(config().lage === "publik" ? [h("a", { href: "#/integritet" }, "Integritet")] : []), skapaVisningsval()), h("span", { class: "vem" }, `Du är ${namn} `, h("button", { type: "button", class: "link", onclick: onByt }, "Byt namn"), ...(onGlom ? [" · ", h("button", { type: "button", class: "link", onclick: onGlom }, "Glöm mig på den här enheten")] : [])), status),
-    ...(rensning ? [h("p", { class: "varning rensning", role: "note" }, h("strong", {}, rensning))] : []),
+    ...(rensning ? [h("section", { class: "varning rensning", "aria-label": "Viktigt" }, h("p", {}, h("strong", {}, rensning)))] : []),
     sida,
   );
   const ctx: Kontext = {

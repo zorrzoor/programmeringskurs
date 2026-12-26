@@ -82,3 +82,20 @@ test("the privacy text is reachable before and after choosing a name, and has no
   await expect(page.getByRole("heading", { name: "Integritet och personuppgifter", level: 1 })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("the warning in the last week before a reset is shown on every page without accessibility violations", async ({ page }) => {
+  // The server's own date decides when the warning appears; set it here, so that the test does not depend on today.
+  const d = new Date();
+  d.setDate(d.getDate() + 3);
+  const nastaRensning = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  await page.route("**/api/config", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), nastaRensning } });
+  });
+  await page.goto("/");
+  await page.locator("#nytt-namn").fill(`Varn${Date.now().toString(36)}`);
+  await page.getByRole("button", { name: "Skapa" }).click();
+  await page.getByRole("button", { name: "Jag har sparat koden" }).click();
+  await expect(page.getByRole("region", { name: "Viktigt" })).toContainText("tas bort om 3 dagar");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
