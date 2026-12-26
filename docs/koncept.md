@@ -1,8 +1,8 @@
 # Koncept: programmeringskurs i webbläsaren
 
-Det här dokumentet beskriver hur kursen ska se ut och fungera. Det är underlag för alla ärenden i repot
-(översikt: [#1](https://github.com/zorrzoor/programmeringskurs/issues/1)). Det är ett förslag: det som är
-osäkert står under [Öppna frågor](#12-öppna-frågor-och-risker).
+Det här dokumentet beskriver hur kursen ser ut och fungerar, och varför. Kursen är byggd och driftsatt (översikt: [#1](https://github.com/zorrzoor/programmeringskurs/issues/1)).
+Ändras kursen ändras dokumentet i samma PR. Det som är osäkert står under
+[Öppna frågor](#12-öppna-frågor-och-risker).
 
 ## Innehåll
 
@@ -56,12 +56,13 @@ Principerna gäller allt som skrivs i kursen och granskas i varje PR som ändrar
 7. **Förutsäg, kör, jämför.** Många övningar ber om en gissning *innan* koden körs. Det är det effektivaste sättet
    att bygga en riktig bild av hur koden fungerar.
 8. **Ingen press.** Inga poäng, inga tidsgränser, inga rankingar, inga streaks, inget som blinkar. Framsteg visas
-   lugnt som "du har gjort 12 av 38".
+   lugnt som "du har gjort 12 av 70".
 9. **Vänlig återkoppling.** Rättningen säger vad som nästan blev rätt och varför ("du skrev 5 men vi ville ha 6, titta
    på raden med `+`"), aldrig bara "fel".
 10. **Ledtrådar i tre steg.** Först en knuff, sedan en tydligare ledtråd, sedan nästan svaret. Facit finns alltid
     men visas först efter ett aktivt val.
 11. **Repetition med mellanrum.** Varje modul börjar med två–tre små frågor om det som kom för några lektioner sedan.
+    (Byggs i [#267](https://github.com/zorrzoor/programmeringskurs/issues/267).)
 12. **Skriv så att det går att läsa högt.** Korta meningar, vardagligt språk, du-form, aktiva verb. Inga
     förkortningar utan förklaring.
 
@@ -99,7 +100,7 @@ Skisserna är ASCII och visar upplägg, inte utseende. Utseendet beskrivs i [9.8
 |  Modul 4  Upprepning                                     ○○○○                |
 |   ...                                                                       |
 |                                                                            |
-|  Du har gjort 12 av 38 lektioner.                                          |
+|  Du har gjort 12 av 70 lektioner.                                          |
 +----------------------------------------------------------------------------+
 ```
 
@@ -141,22 +142,24 @@ Det som gör att man *ser* vad som händer. Samma kod, men en rad i taget.
 |  pris   20                     |  (inget ännu)                             |
 +--------------------------------+-------------------------------------------+
 |  Steg 2 av 3   [◀ Bakåt] [▶ Framåt] [▶▶ Spela]  Fart: ●○○                  |
-|  Just nu: räkna ut pris + 5 = 25 och lägg det i pris.                      |
+|  Nästa rad som körs: rad 2: pris = pris + 5                                |
 +----------------------------------------------------------------------------+
 ```
 
-Stegvisaren visar i en vanlig mening vad raden gör ("Just nu: …") så att deltagaren inte behöver tolka koden
-själv. Variabler som ändrats i det senaste steget markeras.
+Pilen visar raden som ska köras härnäst, och variablerna visar läget just före den raden. Variabler som ändrats i det
+senaste steget markeras.
 
 ### 4.4 Fel och rättning
 
 ```text
   Något gick snett på rad 2.                                       [Visa felet på engelska]
   Datorn hittade ett namn som den inte känner till: "prise".
-  Du har skrivit "prise" men variabeln heter "pris". Kolla stavningen.
+  Menade du "pris"?
 
   ✔ Nästan! Du fick 25 men uppgiften ville ha 30. Titta på raden med +.
 ```
+
+Förslaget "Menade du …?" är inte byggt än ([#266](https://github.com/zorrzoor/programmeringskurs/issues/266)).
 
 ### 4.5 Vem är du? (välj namn)
 
@@ -196,16 +199,16 @@ En lektion följer alltid samma ordning, så att man vet vad som väntar:
 4. **Se vad som händer.** Stegvisaren på exemplet.
 5. **Förutsäg.** "Vad skrivs ut?" med val eller fritt svar, innan man kör.
 6. **Gör själv.** En till tre övningar i stigande svårighet.
-7. **Sammanfattning.** Tre punkter: det här lärde du dig. Och en fråga om vad som var svårast (frivillig, sparas bara lokalt).
+7. **Sammanfattning.** Tre punkter: det här lärde du dig.
 
 Varje lektion har en ruta **"Fastnat?"** som länkar till hjälpsidan och en ruta **"Det här kan du från förut"** med
 kopplingen till Office eller databaser.
 
 ## 6. Kursplan
 
-Ungefär 38 lektioner. Varje modul slutar med en liten sammanfattning och en blandad övning.
+70 lektioner i elva moduler. Modul 3–8 och 10 slutar med en blandad övning.
 
-**Tid:** varje lektion och modul visar en uppskattning i kursen ("ca 20 min", "ca 2 h"), för en nybörjare som läser, provar och gör uppgifterna. Den räknas ut av bygget (se [skriva-lektioner](skriva-lektioner.md#tid)) och ska kontrolleras mot riktiga deltagare (#27). Hela kursen väntas ta **ungefär 20–25 timmar**, alltså flera veckor med en lektion eller två per tillfälle.
+**Tid:** varje lektion och modul visar en uppskattning i kursen ("ca 20 min", "ca 2 h"), för en nybörjare som läser, provar och gör uppgifterna. Den räknas ut av bygget (se [skriva-lektioner](skriva-lektioner.md#tid)) och ska kontrolleras mot riktiga deltagare (#27). Hela kursen beräknas ta **ungefär 28 timmar**, eller ungefär 20 timmar utan de valfria modulerna (8 och 10) och med ett av de tre projekten. Det är flera veckor med en lektion eller två per tillfälle.
 
 | Modul | Rubrik | Lektioner (urval) | Kopplas till | Tid |
 |---|---|---|---|---|
@@ -251,7 +254,6 @@ Under hela kursen finns **felsökning** som ett återkommande tema ("läs felet,
 | **Rätta felet** | Får kod med ett fel och ska få den att fungera | Utdata eller testfall |
 | **Fyll i luckan** | Skriver det som saknas på en markerad plats | Utdata eller testfall |
 | **Skriv själv** | Får en uppgift och en tom ruta | Utdata, variabler eller funktionstest |
-| **Ordna raderna** | Drar raderna i rätt ordning | Ordningen mot facit |
 | **Läs och förklara** | Väljer vilken beskrivning som stämmer med koden | Flervalsfråga |
 
 Alla övningar har: uppgiftstext, startkod, rättning, tre ledtrådar och ett facit. Ett facit som inte klarar sin
@@ -260,6 +262,9 @@ egen rättning stoppar bygget (se [kvalitet](#10-kvalitet-och-tester)).
 Rättning mot **beteende**, inte mot exakt kod: `print(2+3)` och `summa = 2+3; print(summa)` ska båda godkännas om
 uppgiften är "skriv ut 5". Rättningen kan också köra deltagarens funktion mot flera testfall och säga vilket som
 inte stämde.
+
+Typerna är sätt att skriva en uppgift, inte egna block: *Förutsäg* och *Läs och förklara* skrivs med blocket `forutsag`,
+de andra med `ovning` och en startkod som passar (se [skriva-lektioner](skriva-lektioner.md)).
 
 ## 8. Felmeddelanden på svenska
 
@@ -428,8 +433,8 @@ Servern och sidan paketeras i **en container-image** som byggs i CI och publicer
 Flux tillämpar dem. Se [kapitel 11](#11-publicering-och-drift).
 
 TypeScript och Vite, byggd och testad i **containrar** via `make` (inga verktyg installeras på arbetsmaskinen). Alla
-beroenden och Pyodide-versionen är låsta. Hur verktygsmiljön (EE) delas med övriga repon avgörs i ett separat ärende
-i `k3s_hosting`.
+beroenden och Pyodide-versionen är låsta. Manifesten kontrolleras i den verktygsmiljö (EE) som
+delas med övriga repon.
 
 ## 10. Kvalitet och tester
 
@@ -480,7 +485,7 @@ nätverksregler (inget in utom från Traefik) och backup.
 | **Svenska eller engelska kodnamn?** Pythons ord är engelska. Variabler kan skrivas med å/ä/ö. | Exempelkod har svenska variabelnamn (`lön`, `pris`) för att hålla texten begriplig. Lektionerna förklarar tidigt att Pythons ord är engelska. Prövas i provkörningen. |
 | **Pyodide är stor** (ca 10 MB för grunden) | Cachas efter första besöket. Läses in i bakgrunden medan modul 0 (utan kod) läses. |
 | **Stegvisaren och långsamma program** | Stegbegränsning och tydligt meddelande. |
-| **Mycket innehåll att skriva** | Moduler skrivs och provkörs en i taget. Valfria moduler (8) kan vänta. |
+| **Mycket innehåll att underhålla** | Bygget kontrollerar alla facit, frågor och länkar. Provkörningar ([#27](https://github.com/zorrzoor/programmeringskurs/issues/27), [#261](https://github.com/zorrzoor/programmeringskurs/issues/261)) visar vad som behöver skrivas om. |
 | **Svårt att veta om texten är begriplig** | Provkörning med en riktig nybörjare, och pedagogikreglerna som granskningslista. |
 | **Wi-Fi/surfplatta/olika webbläsare** | Webbläsartester i Chromium (`playwright.config.ts`), manuell kontroll på Firefox, Safari och surfplatta. |
 | **Var ska kursen ligga?** | I k3s-klustret (kapitel 11). Åtkomst via Cloudflare Access (beslutat i [#26](https://github.com/zorrzoor/programmeringskurs/issues/26)). |
@@ -488,11 +493,11 @@ nätverksregler (inget in utom från Traefik) och backup.
 | **Förlorat framsteg** (felaktig borttagning, trasig volym) | Dygnskopior av databasen på volymen ([#33](https://github.com/zorrzoor/programmeringskurs/issues/33)), sju dygn bakåt. En trasig volym skyddas inte av dem. |
 | **Servern ligger nere** | Kursen kräver servern (9.7). Vid korta avbrott köas framsteg i webbläsaren och skickas när servern svarar, och en sida som laddas medan servern startar om visar "Servern svarar inte just nu" med "Försök igen" (#190). |
 | **Ska kursen ha en AI-handledare?** | Nej i första versionen: det kräver extern tjänst och bryter "inget lämnar sidan". Kan utredas senare. |
-| **Gemensam EE med övriga repon** | Separat ärende i `k3s_hosting`. Skelettet (#3) börjar med en liten egen Node-image. |
+| **Gemensam EE med övriga repon** | Används för `make validate`. Bygge och tester körs i den Node-image som också är basen för imagen. |
 
 ## 13. Arbetsplan
 
-Ordning, med det som inte kräver ägarens medverkan först:
+Så byggdes kursen. Allt är gjort utom provkörningen med en riktig nybörjare (#27):
 
 1. Koncept (detta dokument) — [#2](https://github.com/zorrzoor/programmeringskurs/issues/2).
 2. Skelett och CI — [#3](https://github.com/zorrzoor/programmeringskurs/issues/3).
