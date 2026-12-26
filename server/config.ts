@@ -9,6 +9,8 @@ export interface Config {
   lage: Lage;
   maxNames: number;
   writesPerMinute: number;
+  /** Of these, at most this many from one client (#259), so that no single one can stop everybody else. 0 = off. */
+  writesPerMinutePerClient: number;
   /** Abuse protection for the public instance. 0 = off. */
   newNamesPerIpPerDay: number;
   newNamesPerHour: number;
@@ -73,6 +75,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     lage,
     maxNames: positiveInt(env.MAX_NAMES, DEFAULT_MAX_NAMES, "MAX_NAMES"),
     writesPerMinute: positiveInt(env.WRITES_PER_MINUTE, DEFAULT_WRITES_PER_MINUTE, "WRITES_PER_MINUTE"),
+    writesPerMinutePerClient: nonNegativeInt(env.WRITES_PER_MINUTE_PER_CLIENT, "WRITES_PER_MINUTE_PER_CLIENT"),
     newNamesPerIpPerDay: nonNegativeInt(env.NEW_NAMES_PER_IP_PER_DAY, "NEW_NAMES_PER_IP_PER_DAY"),
     newNamesPerHour: nonNegativeInt(env.NEW_NAMES_PER_HOUR, "NEW_NAMES_PER_HOUR"),
     unusedNameHours: nonNegativeInt(env.UNUSED_NAME_HOURS, "UNUSED_NAME_HOURS"),
