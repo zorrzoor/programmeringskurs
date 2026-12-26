@@ -6,7 +6,7 @@ import { h } from "./dom.ts";
 
 export const KONTAKT_URL = "https://github.com/zorrzoor/programmeringskurs/issues/new";
 const CLOUDFLARE_URL = "https://www.cloudflare.com/privacypolicy/";
-export const SENAST_ANDRAD = "2026-11-15";
+export const SENAST_ANDRAD = "2026-12-26";
 
 /** The text itself, to be put on a page of its own (in the app or before a name is chosen). */
 export function integritetsText(): HTMLElement[] {
@@ -26,7 +26,7 @@ export function integritetsText(): HTMLElement[] {
     h("p", {}, "Inga mejladresser, ingen statistik och inga IP-adresser sparas i databasen. Namn som skapats men aldrig använts tas bort efter ett dygn. ", rensningsText(config().nastaRensning, config().rensaVarje) || "Framsteg kan rensas."),
     h("p", {}, "En kopia av hela databasen görs en gång per dygn och sparas i sju dygn, på samma server. Kopiorna används bara för att kunna återställa om något går fel."),
     h("h2", {}, "IP-adresser och missbruksskydd"),
-    h("p", {}, "För att hindra att en besökare skapar tusentals namn räknar servern hur många namn varje besökare skapar. Den räknar med en hash av IP-adressen och ett slumpmässigt salt som bara finns i minnet. Hashen försvinner när servern startar om och skrivs aldrig till databasen eller loggen. Serverns egna loggrader innehåller bara metod, adress, svarskod och svarstid, inga IP-adresser och inga namn."),
+    h("p", {}, "För att hindra att en besökare skapar tusentals namn, eller sparar så mycket att andra inte kommer fram, räknar servern hur många namn varje besökare skapar och hur ofta den sparar. Den räknar med en hash av IP-adressen och ett slumpmässigt salt som bara finns i minnet. Hashen försvinner när servern startar om och skrivs aldrig till databasen eller loggen. Serverns egna loggrader innehåller bara metod, adress, svarskod och svarstid, inga IP-adresser och inga namn."),
     h("h2", {}, "Cloudflare"),
     h("p", {}, "Trafiken till sidan går via Cloudflare, som sköter namnuppslagning och förmedlar anslutningen till servern. Cloudflare ser därför din IP-adress och det du skickar, och kan ha egna loggar. Läs mer i ", lank(CLOUDFLARE_URL, "Cloudflares integritetspolicy"), ". Förutom Cloudflare skickas ingenting till någon annan, och sidan läser inga externa teckensnitt eller skript."),
     h("h2", {}, "Cookies och webbläsarens lagring"),

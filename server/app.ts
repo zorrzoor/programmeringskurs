@@ -122,6 +122,7 @@ export function createHandler(opts: Options): (req: IncomingMessage, res: Server
     lage: "privat",
     maxNames: DEFAULT_MAX_NAMES,
     writesPerMinute: DEFAULT_WRITES_PER_MINUTE,
+    writesPerMinutePerClient: 0,
     newNamesPerIpPerDay: 0,
     newNamesPerHour: 0,
     unusedNameHours: 0,
@@ -139,8 +140,10 @@ export function createHandler(opts: Options): (req: IncomingMessage, res: Server
   const log = opts.log ?? ((line: string) => console.log(line));
   let windowStart = now();
   let writes = 0;
+  const writesByClient = new Map<string, number>(); // this minute only; never larger than the total limit
+  let clientRefused = false;
 
-  // Limits on new names (public instance). Only in memory, reset by a restart. The address is never stored or logged: it is
+  // Limits per client (public instance): new names, and writes per minute. Only in memory, reset by a restart. The address is never stored or logged: it is
   // hashed with a salt that exists only in this process. CF-Connecting-IP is set by Cloudflare (all traffic comes through the
   // tunnel); anyone who reaches Traefik directly could fake it, which the hourly total still covers.
   const salt = randomBytes(16);
@@ -200,18 +203,33 @@ export function createHandler(opts: Options): (req: IncomingMessage, res: Server
     res.end(data);
   }
 
-  function allowWrite(): boolean {
+  function allowWrite(req: IncomingMessage): boolean {
     if (now() - windowStart >= 60_000) {
       windowStart = now();
       writes = 0;
+      writesByClient.clear();
+      clientRefused = false;
     }
-    return ++writes <= limit;
+    if (writes >= limit) return false;
+    if (config.writesPerMinutePerClient > 0) {
+      const key = clientKey(req);
+      const mine = writesByClient.get(key) ?? 0;
+      // Refused before it counts towards the total: otherwise one client could still use it all up (#259).
+      if (mine >= config.writesPerMinutePerClient) {
+        if (!clientRefused) log(JSON.stringify({ level: "warn", handelse: "skrivgrans", orsak: "klient" })); // once a minute
+        clientRefused = true;
+        return false;
+      }
+      writesByClient.set(key, mine + 1);
+    }
+    writes += 1;
+    return true;
   }
 
   async function api(req: IncomingMessage, res: ServerResponse, path: string[]): Promise<string> {
     const method = req.method ?? "GET";
     const write = method !== "GET" && method !== "HEAD";
-    if (write && !allowWrite()) throw new HttpError(429, "for-manga-anrop", "För många anrop. Vänta en stund.");
+    if (write && !allowWrite(req)) throw new HttpError(429, "for-manga-anrop", "För många anrop. Vänta en stund.");
     const [, , resource, rawName, sub, rawId] = path; // ["", "api", resource, name, sub, id]
 
     if (resource === "halsa" && path.length === 3) {

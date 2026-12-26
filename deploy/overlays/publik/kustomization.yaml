@@ -17,6 +17,10 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value: {name: WRITES_PER_MINUTE, value: "1500"}
+      # At most this many of them from one client (#259). Roomy enough for a school class behind one address.
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: WRITES_PER_MINUTE_PER_CLIENT, value: "600"}
       # Abuse protection (programmeringskurs#173): per client and day, per hour in total, and names nobody used.
       - op: add
         path: /spec/template/spec/containers/0/env/-

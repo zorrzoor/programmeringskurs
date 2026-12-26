@@ -40,7 +40,8 @@ standardvärdet.
 |---|---|
 | `KURS_LAGE` | `privat` (standard, för dig och dina nära) eller `publik` (kod per namn, sökbar namnlista, varningar) |
 | `MAX_NAMES` | Högsta antal namn (standard 50) |
-| `WRITES_PER_MINUTE` | Skydd mot för många sparningar (standard 300) |
+| `WRITES_PER_MINUTE` | Skydd mot för många sparningar, alla tillsammans (standard 300) |
+| `WRITES_PER_MINUTE_PER_CLIENT` | Hur många av dem som får komma från en och samma klient (av om den saknas). Alla bakom samma publika adress, till exempel en skola, räknas som en klient |
 | `MAX_EXERCISES_PER_NAME` | Högsta antal sparade övningar per namn (standard 500; kursen har cirka 250) |
 | `MAX_DB_MB` | Databasens storlek i MB där inget nytt sparas längre, och en varning i loggen vid 80 % (standard 256). Volymen rymmer också sju dagliga kopior. |
 | `NEW_NAMES_PER_IP_PER_DAY`, `NEW_NAMES_PER_HOUR`, `UNUSED_NAME_HOURS` | Skydd mot massskapade namn i publikt läge (av om de saknas) |

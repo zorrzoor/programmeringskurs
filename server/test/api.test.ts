@@ -411,11 +411,12 @@ describe("instance mode", () => {
   });
 
   test("readConfig: defaults, values and invalid input", () => {
-    assert.deepEqual(readConfig({}), { lage: "privat", maxNames: 50, writesPerMinute: 300, newNamesPerIpPerDay: 0, newNamesPerHour: 0, unusedNameHours: 0, namesClosed: false, maxExercisesPerName: 500, maxDbBytes: 256 * 1024 * 1024, port: 8080, backupDir: "", backupKeep: 7, resetEveryMonths: 0 });
-    assert.deepEqual(readConfig({ KURS_LAGE: "publik", MAX_NAMES: "2000", WRITES_PER_MINUTE: "1500", NEW_NAMES_PER_IP_PER_DAY: "15", NEW_NAMES_PER_HOUR: "200", UNUSED_NAME_HOURS: "24", NAMES_CLOSED: "1", MAX_EXERCISES_PER_NAME: "300", MAX_DB_MB: "64", PORT: "8443", BACKUP_DIR: "/data/backup", BACKUP_KEEP: "3", RESET_EVERY_MONTHS: "3" }), {
+    assert.deepEqual(readConfig({}), { lage: "privat", maxNames: 50, writesPerMinute: 300, writesPerMinutePerClient: 0, newNamesPerIpPerDay: 0, newNamesPerHour: 0, unusedNameHours: 0, namesClosed: false, maxExercisesPerName: 500, maxDbBytes: 256 * 1024 * 1024, port: 8080, backupDir: "", backupKeep: 7, resetEveryMonths: 0 });
+    assert.deepEqual(readConfig({ KURS_LAGE: "publik", MAX_NAMES: "2000", WRITES_PER_MINUTE: "1500", WRITES_PER_MINUTE_PER_CLIENT: "600", NEW_NAMES_PER_IP_PER_DAY: "15", NEW_NAMES_PER_HOUR: "200", UNUSED_NAME_HOURS: "24", NAMES_CLOSED: "1", MAX_EXERCISES_PER_NAME: "300", MAX_DB_MB: "64", PORT: "8443", BACKUP_DIR: "/data/backup", BACKUP_KEEP: "3", RESET_EVERY_MONTHS: "3" }), {
       lage: "publik",
       maxNames: 2000,
       writesPerMinute: 1500,
+      writesPerMinutePerClient: 600,
       newNamesPerIpPerDay: 15,
       newNamesPerHour: 200,
       unusedNameHours: 24,
@@ -671,5 +672,50 @@ describe("abuse protection for new names", () => {
     assert.deepEqual(store.names(), ["Gammal"]);
     store.close();
     rmSync(dir2, { recursive: true, force: true });
+  });
+});
+
+describe("writes per client (#259)", () => {
+  const put = async (url: string, ip: string) =>
+    (await fetch(`${url}/api/namn/Fia/senast`, { method: "PUT", headers: { "cf-connecting-ip": ip }, body: JSON.stringify({ lektion: "m1" }) })).status;
+  const many = async (n: number, url: string, ip: string) => {
+    const codes: number[] = [];
+    for (let i = 0; i < n; i++) codes.push(await put(url, ip));
+    return codes;
+  };
+  const withServer = async (total: number, perClient: number, run: (url: string) => Promise<void>) => {
+    const s = start(":memory:", total, { writesPerMinutePerClient: perClient });
+    const url = await listen(s);
+    try {
+      await fetch(`${url}/api/namn`, { method: "POST", headers: { "cf-connecting-ip": "9.9.9.9" }, body: JSON.stringify({ namn: "Fia" }) });
+      clock += 60_000; // creating the name was a write too
+      await run(url);
+    } finally {
+      s.close();
+    }
+  };
+
+  test("one client is stopped at its limit and does not use up the total; a minute later it may write again", async () => {
+    await withServer(5, 3, async (url) => {
+      logs = [];
+      assert.deepEqual(await many(20, url, "1.1.1.1"), [204, 204, 204, ...Array(17).fill(429)]);
+      assert.deepEqual(await many(2, url, "2.2.2.2"), [204, 204]);
+      assert.equal(logs.filter((l) => l.includes("skrivgrans")).length, 1); // once a minute, not for every refusal
+      assert.ok(!logs.join("").includes("1.1.1.1"));
+      clock += 60_000;
+      assert.equal(await put(url, "1.1.1.1"), 204);
+    });
+  });
+
+  test("the total still holds for all clients together", async () => {
+    await withServer(4, 3, async (url) => {
+      assert.deepEqual([...(await many(3, url, "1.1.1.1")), ...(await many(2, url, "2.2.2.2"))], [204, 204, 204, 204, 429]);
+    });
+  });
+
+  test("0 means no limit per client", async () => {
+    await withServer(5, 0, async (url) => {
+      assert.deepEqual(await many(6, url, "1.1.1.1"), [204, 204, 204, 204, 204, 429]);
+    });
   });
 });
