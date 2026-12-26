@@ -20,6 +20,10 @@ interface Regel {
   gor: (m: RegExpExecArray | null, fel: PyFel) => { rubrik: string; forklaring: string; tips?: string };
 }
 
+/** Python's list of names, "'a', 'b', and 'c'", as Swedish text with the names in code style. */
+const namnlista = (s: string) => s.replace(/,? and /g, " och ").replace(/'(\w+)'/g, (_, namn: string) => q(namn));
+
+// The first rule that fits is used: a narrow one must stand before a wider one for the same type.
 const REGLER: Regel[] = [
   {
     typ: /^NameError$/,
@@ -119,8 +123,35 @@ const REGLER: Regel[] = [
     }),
   },
   {
+    typ: /^UnboundLocalError$/,
+    meddelande: /local variable '(.+?)'/,
+    gor: (m) => ({
+      rubrik: "Variabeln har inget värde än inne i funktionen",
+      forklaring: `Funktionen ändrar ${q(m?.[1] ?? "?")}, och då räknar Python den som funktionens egen variabel. Den har inte fått något värde när raden körs, även om det finns en variabel med samma namn utanför.`,
+      tips: "Skicka in värdet som en parameter och lämna tillbaka det nya med return. Eller ge variabeln ett värde först i funktionen.",
+    }),
+  },
+  {
     typ: /^TypeError$/,
-    meddelande: /can only concatenate str \(not "(\w+)"\) to str|unsupported operand type\(s\) for \+: '(\w+)' and '(\w+)'/,
+    meddelande: /NoneType/,
+    gor: () => ({
+      rubrik: "Ett värde saknas",
+      forklaring: `Något på raden är ${q("None")}, som betyder "inget", och det går inte att räkna med eller använda som ett vanligt värde.`,
+      tips: "Kommer värdet från en egen funktion? Då saknas troligen return i den: print visar bara värdet, return lämnar tillbaka det. Även lista.sort() och lista.append(...) ger None, så spara inte svaret från dem.",
+    }),
+  },
+  {
+    typ: /^TypeError$/,
+    meddelande: /can only concatenate list|can only concatenate str \(not "list"\)|unsupported operand type\(s\) for \+: (?:'\w+' and 'list'|'list' and '\w+')/,
+    gor: () => ({
+      rubrik: "En lista går bara att sätta ihop med en annan lista",
+      forklaring: `Du försökte använda ${q("+")} mellan en lista och något som inte är en lista.`,
+      tips: "Vill du lägga till ett värde sist i listan: skriv lista.append(värde). Vill du använda ett av värdena i listan: skriv dess plats, till exempel lista[0].",
+    }),
+  },
+  {
+    typ: /^TypeError$/,
+    meddelande: /can only concatenate str \(not "(?:int|float)"\) to str|unsupported operand type\(s\) for \+: (?:'(?:int|float)' and 'str'|'str' and '(?:int|float)')/,
     gor: () => ({
       rubrik: "Text och tal går inte att sätta ihop med +",
       forklaring: `Du försökte lägga ihop en text och ett tal med ${q("+")}. Det är som att försöka lägga ihop ordet "sju" med siffran 7.`,
@@ -129,11 +160,29 @@ const REGLER: Regel[] = [
   },
   {
     typ: /^TypeError$/,
-    meddelande: /(?:'(\w+)' is an invalid keyword argument for (\w+)\(\)|(\w+)\(\) got an unexpected keyword argument '(\w+)')/,
+    meddelande: /(?:'(\w+)' is an invalid keyword argument for (\w+)\(\)|(print|input|len|int|float|str|sum|max|min|round|sorted)\(\) got an unexpected keyword argument '(\w+)')/,
     gor: (m) => ({
       rubrik: "Ett = där det ska vara ==, eller ett namn som inte finns",
       forklaring: `Inom parentesen till ${q(m?.[2] ?? m?.[3] ?? "funktionen")} står ${q(`${m?.[1] ?? m?.[4] ?? "namn"} = …`)}. Ett enkelt = sparar ett värde, det jämför inte.`,
       tips: `Vill du jämföra två värden ska du skriva ${q("==")}, till exempel ${q('namn == "Anna"')}. Vill du skriva ut en text, sätt den inom citattecken.`,
+    }),
+  },
+  {
+    typ: /^TypeError$/,
+    meddelande: /(\w+)\(\) got an unexpected keyword argument '(\w+)'/,
+    gor: (m) => ({
+      rubrik: "Funktionen har ingen sådan parameter",
+      forklaring: `Du skrev ${q(`${m?.[2]} = …`)} i anropet, men ${q(m?.[1] ?? "?")} har ingen parameter som heter ${q(m?.[2] ?? "?")}.`,
+      tips: "Titta på def-raden: namnet ska vara stavat likadant där och i anropet. Vill du jämföra två värden ska du skriva `==`.",
+    }),
+  },
+  {
+    typ: /^TypeError$/,
+    meddelande: /(\w+)\(\) missing \d+ required positional arguments?: (.+)/,
+    gor: (m) => ({
+      rubrik: "Funktionen fick för få värden",
+      forklaring: `Du anropade ${q(m?.[1] ?? "?")} utan att skicka med något värde till ${namnlista(m?.[2] ?? "?")}.`,
+      tips: "Skriv ett värde inom parentesen för varje parameter på def-raden, med komma mellan.",
     }),
   },
   {
@@ -186,6 +235,77 @@ const REGLER: Regel[] = [
       rubrik: "Det går inte att göra texten till ett tal",
       forklaring: `Texten ${q(m?.[1] ?? "")} går inte att göra om till ett decimaltal.`,
       tips: "Använd punkt som decimaltecken (3.5), inte komma.",
+    }),
+  },
+  {
+    typ: /^ValueError$/,
+    meddelande: /(max|min)\(\).* empty/,
+    gor: (m) => ({
+      rubrik: "Det finns inget att välja bland",
+      forklaring: `${q(`${m?.[1]}()`)} fick en tom lista, och där finns inget ${m?.[1] === "min" ? "minsta" : "största"} värde.`,
+      tips: "Skriv ut listan på raden innan. Blev den aldrig fylld, eller valde ett villkor bort allt?",
+    }),
+  },
+  {
+    typ: /^UnicodeDecodeError$/,
+    gor: () => ({
+      rubrik: "Filen är sparad med en annan teckenkodning",
+      forklaring: "Python kan inte läsa tecknen i filen, oftast å, ä och ö. Filen är sparad på ett annat sätt än det du angav när du öppnade den.",
+      tips: 'Kommer filen från Excel? Prova open(..., encoding="cp1252").',
+    }),
+  },
+  {
+    typ: /^FileNotFoundError$/,
+    meddelande: /No such file or directory: '(.*)'/,
+    gor: (m) => ({
+      rubrik: "Filen finns inte",
+      forklaring: `Python hittar ingen fil som heter ${q(m?.[1] ?? "?")}.`,
+      tips: "Kolla stavningen, och att slutet på namnet är med, till exempel .txt eller .csv. Filerna du kan öppna visas i lektionen.",
+    }),
+  },
+  {
+    typ: /^OperationalError$/,
+    meddelande: /no such table: (.+)/,
+    gor: (m) => ({
+      rubrik: "Tabellen finns inte i databasen",
+      forklaring: `SQL-frågan använder en tabell som heter ${q(m?.[1] ?? "?")}, men det finns ingen sådan.`,
+      tips: "Kolla stavningen efter FROM och JOIN. Tabellernas namn står i filen som visas i lektionen.",
+    }),
+  },
+  {
+    typ: /^OperationalError$/,
+    meddelande: /no such column: (.+)/,
+    gor: (m) => ({
+      rubrik: "Kolumnen finns inte i tabellen",
+      forklaring: `SQL-frågan använder ${q(m?.[1] ?? "?")} som ett kolumnnamn, men det finns ingen sådan kolumn.`,
+      tips: "Kolla stavningen. Är det en text du letar efter ska den stå inom enkla citattecken, till exempel WHERE kategori = 'dryck'.",
+    }),
+  },
+  {
+    typ: /^OperationalError$/,
+    meddelande: /near "(.+)": syntax error|incomplete input/,
+    gor: (m) => ({
+      rubrik: "SQL-frågan är fel skriven",
+      forklaring: m?.[1] ? `Databasen förstår inte frågan. Den fastnade vid ${q(m[1])}, så felet ligger där eller strax innan.` : "Databasen förstår inte frågan. Den tar slut för tidigt.",
+      tips: "Delarna ska komma i ordningen SELECT, FROM, WHERE, GROUP BY, ORDER BY. Saknas ett ord eller ett komma? Felet ligger i SQL-frågan, även om Python pekar ut en annan rad.",
+    }),
+  },
+  {
+    typ: /^IndexError$/,
+    meddelande: /pop from empty list/,
+    gor: () => ({
+      rubrik: "Listan är tom",
+      forklaring: `${q("pop()")} tar bort ett värde ur listan, men det finns inget kvar att ta bort.`,
+      tips: "Kontrollera att listan har något i sig först, till exempel med if len(lista) > 0:",
+    }),
+  },
+  {
+    typ: /^IndexError$/,
+    meddelande: /string index out of range/,
+    gor: () => ({
+      rubrik: "Platsen finns inte i texten",
+      forklaring: "Du bad om ett tecken på en plats som inte finns. Texten är kortare än så.",
+      tips: "Platserna räknas från 0: i texten \"Hej\" är plats 0, 1 och 2 de som finns.",
     }),
   },
   {
