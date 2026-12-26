@@ -3,6 +3,29 @@ titel: "Räkna förekomster"
 mal: "Efter den här lektionen kan du räkna hur många gånger varje värde förekommer, och hitta det vanligaste."
 ---
 
+## Minns du från modul 5 och 6?
+
+```forutsag
+id: m10-minns-1
+kod: |
+  farger = ["röd", "blå", "röd"]
+  print(len(set(farger)))
+svar: "2"
+forklaring: "set tar bort dubbletter, så bara röd och blå är kvar."
+```
+
+```forutsag
+id: m10-minns-2
+kod: |
+  def storst(tal):
+      return sorted(tal, reverse=True)[0]
+
+  print(storst([4, 9, 2]))
+alternativ: ["4", "9", "2", "[9, 4, 2]"]
+ratt: 1
+forklaring: "Listan sorteras med det största först, och plats 0 är det första värdet. Funktionen lämnar tillbaka det med return."
+```
+
 ## Prova först
 
 Kör koden. Vilket ord förekommer oftast, och hur många gånger?

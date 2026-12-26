@@ -3,6 +3,31 @@ titel: Läsa en textfil
 mal: Efter den här lektionen kan du öppna en fil och läsa innehållet, hela eller rad för rad.
 ---
 
+## Minns du från modul 5 och 6?
+
+```forutsag
+id: m7-minns-1
+kod: |
+  def dubbla(x):
+      print(x * 2)
+
+  svar = dubbla(4)
+  print(svar)
+alternativ: ["8", "8 och 8", "8 och None", "Ett felmeddelande"]
+ratt: 2
+forklaring: "Funktionen skriver ut 8 men har inget return, så svar blir None. Med return x * 2 hade svar blivit 8."
+```
+
+```forutsag
+id: m7-minns-2
+kod: |
+  pris = {"kaffe": 30}
+  pris["te"] = 25
+  print(pris["kaffe"] + pris["te"])
+svar: "55"
+forklaring: "pris[\"te\"] = 25 lägger till en ny nyckel i uppslaget. Sedan slås båda värdena upp och läggs ihop."
+```
+
 Den här lektionen har en fil, `namn.txt`. Den följer med varje exempel och övning i lektionen, så du kan öppna den i koden.
 
 ```fil

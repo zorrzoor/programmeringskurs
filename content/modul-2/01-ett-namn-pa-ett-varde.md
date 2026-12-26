@@ -3,6 +3,25 @@ titel: Ett namn på ett värde
 mal: Efter den här lektionen kan du skapa en variabel och skriva ut den.
 ---
 
+## Minns du från modul 1?
+
+```forutsag
+id: m2-minns-1
+kod: |
+  print("4" + "1")
+alternativ: ["5", "41", "Ett felmeddelande"]
+ratt: 1
+forklaring: "Med citattecken är det text, och + sätter ihop texter. Utan citattecken hade det blivit 5."
+```
+
+```forutsag
+id: m2-minns-2
+kod: |
+  print(2 + 3 * 4)
+svar: "14"
+forklaring: "Gånger räknas före plus: först 3 * 4 = 12, sedan 2 + 12."
+```
+
 ## Prova först
 
 Kör koden. Ändra 20 till 35 och kör igen.

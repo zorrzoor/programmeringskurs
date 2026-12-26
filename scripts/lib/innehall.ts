@@ -119,8 +119,9 @@ function blockOf(kind: string, body: string, file: string, line: number, lessonI
   }
   if (kind === "ruta") return { typ: "ruta", rubrik: str(o, "rubrik", file, line, "ruta"), markdown: str(o, "text", file, line, "ruta") };
   if (kind === "forutsag") {
-    counter.forutsag += 1;
-    const id = o.id === undefined ? `${lessonId}-f${counter.forutsag}` : String(o.id);
+    // Only questions without an id of their own are counted: one with an id can be put first in a lesson without moving the
+    // ids after it, which the learners' saved progress uses (#267).
+    const id = o.id === undefined ? `${lessonId}-f${++counter.forutsag}` : String(o.id);
     if (!ID_RE.test(id)) throw new ContentError(file, line, `forutsag: ogiltigt id "${id}"`);
     const kod = str(o, "kod", file, line, "forutsag").replace(/\n+$/, "");
     if (o.kor !== undefined && typeof o.kor !== "boolean") throw new ContentError(file, line, 'forutsag: "kor" ska vara true eller false');

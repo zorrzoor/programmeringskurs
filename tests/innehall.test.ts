@@ -75,6 +75,14 @@ test("a prediction about pseudo-code can turn off running", () => {
   fails("```forutsag\nkod: x\nsvar: y\nkor: kanske\n```\n", /"kor" ska vara/, 6);
 });
 
+test("a prediction with its own id does not move the automatic ids after it (#267)", () => {
+  const fraga = (id: string): string => `\`\`\`forutsag\n${id}kod: print(1)\nsvar: "1"\n\`\`\`\n`;
+  const ids = (md: string): string[] => parse(md).block.flatMap((b) => (b.typ === "forutsag" ? [b.id] : []));
+  const fore = ids(fraga("") + fraga(""));
+  assert.equal(new Set(fore).size, 2);
+  assert.deepEqual(ids(fraga("id: m2-minns-1\n") + fraga("") + fraga("")), ["m2-minns-1", ...fore]);
+});
+
 test("free-text prediction and the three kinds of rating", () => {
   const l = parse(`\`\`\`forutsag
 kod: print(1+1)

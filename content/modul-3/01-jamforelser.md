@@ -3,6 +3,28 @@ titel: "Ja eller nej: jämförelser"
 mal: Efter den här lektionen kan du jämföra två värden i Python och veta att svaret är True eller False.
 ---
 
+## Minns du från modul 2?
+
+```forutsag
+id: m3-minns-1
+kod: |
+  antal = 4
+  antal = antal + 2
+  print(antal)
+svar: "6"
+forklaring: "Python tar värdet i antal, lägger till 2 och sparar det nya värdet i antal."
+```
+
+```forutsag
+id: m3-minns-2
+kod: |
+  svar = "3"
+  print(svar + svar)
+alternativ: ["6", "33", "Ett felmeddelande"]
+ratt: 1
+forklaring: "Citattecknen gör svar till en text, precis som svaret från input(). Med int(svar) + int(svar) hade det blivit 6."
+```
+
 ## Prova först
 
 Kör koden. Ändra talen och kör igen.

@@ -3,6 +3,31 @@ titel: Listor
 mal: Efter den här lektionen kan du skapa en lista, hämta ett element ur den och se hur lång den är.
 ---
 
+## Minns du från modul 4?
+
+```forutsag
+id: m5-minns-1
+kod: |
+  total = 0
+  for i in range(1, 4):
+      total = total + i
+  print(total)
+alternativ: ["3", "4", "6", "10"]
+ratt: 2
+forklaring: "range(1, 4) ger 1, 2 och 3, eftersom slutet inte ingår. 1 + 2 + 3 = 6."
+```
+
+```forutsag
+id: m5-minns-2
+kod: |
+  for i in range(5):
+      if i % 2 == 0:
+          print(i)
+alternativ: ["0, 2, 4", "2, 4", "1, 3", "0, 1, 2, 3, 4"]
+ratt: 0
+forklaring: "range(5) ger 0 till 4. Bara talen utan rest vid delning med 2 skrivs ut, och 0 är ett av dem."
+```
+
 ## Prova först
 
 Kör koden. Ändra ett av namnen och kör igen.
