@@ -231,3 +231,43 @@ describe("rating stays strict but explains, and checks how the task was solved",
     expect(k.meddelanden.join(" ")).toContain("punkt");
   });
 });
+
+// Real code with a beginner's mistake, not made-up messages: a new Python version that words an error differently is
+// noticed here (#257).
+describe("the explanation of a real error", () => {
+  const dubbla = "def dubbla(x):\n    return x * 2\n";
+  const sql = (fraga: string) => `import sqlite3\ndb = sqlite3.connect(":memory:")\ndb.execute("CREATE TABLE varor (namn TEXT)")\ndb.execute("${fraga}")`;
+  const FALL: [string, string, string, RegExp][] = [
+    ["forgotten return, +", "def f(x):\n    x * 2\nprint(f(2) + 1)", "Ett värde saknas", /return/],
+    ["forgotten return, text", 'def f():\n    print("a")\nprint("Svar: " + f())', "Ett värde saknas", /return/],
+    ["forgotten return, comparison", "def f(x):\n    x * 2\nprint(f(2) > 1)", "Ett värde saknas", /return/],
+    ["the answer of sort()", "a = [2, 1].sort()\nprint(a[0])", "Ett värde saknas", /sort/],
+    ["one argument missing", `${dubbla}dubbla()`, "Funktionen fick för få värden", /`dubbla` utan .* `x`\./],
+    ["three arguments missing", "def f(a, b, c):\n    return a\nf()", "Funktionen fick för få värden", /`a`, `b` och `c`\./],
+    ["wrong parameter name", `${dubbla}dubbla(y=2)`, "Funktionen har ingen sådan parameter", /`y`/],
+    ["= in print", 'print(namn = "Anna")', "Ett = där det ska vara ==, eller ett namn som inte finns", /==/],
+    ["list + number", "print([1] + 1)", "En lista går bara att sätta ihop med en annan lista", /append/],
+    ["number + list", "print(1 + [1])", "En lista går bara att sätta ihop med en annan lista", /append/],
+    ["text + list", 'print("a" + [1])', "En lista går bara att sätta ihop med en annan lista", /append/],
+    ["text + number", 'print("a" + 1)', "Text och tal går inte att sätta ihop med +", /str\(/],
+    ["number + text", 'print(1.5 + "a")', "Text och tal går inte att sätta ihop med +", /str\(/],
+    ["outer variable changed", "n = 0\ndef oka():\n    n = n + 1\noka()", "Variabeln har inget värde än inne i funktionen", /`n`/],
+    ["pop from an empty list", "[].pop()", "Listan är tom", /pop/],
+    ["place in a list", "print([1][5])", "Platsen finns inte i listan", /från 0/],
+    ["place in a text", 'print("Hej"[5])', "Platsen finns inte i texten", /från 0/],
+    ["max of nothing", "max([])", "Det finns inget att välja bland", /största/],
+    ["min of nothing", "min([])", "Det finns inget att välja bland", /minsta/],
+    ["misspelt file", 'open("lonr.csv")', "Filen finns inte", /`lonr\.csv`/],
+    ["file from Excel", 'with open("a.csv", "w", encoding="cp1252") as f:\n    f.write("smörgås")\nopen("a.csv", encoding="utf-8").read()', "Filen är sparad med en annan teckenkodning", /cp1252/],
+    ["SQL: table", sql("SELECT * FROM kunder"), "Tabellen finns inte i databasen", /`kunder`/],
+    ["SQL: text without quotes", sql("SELECT * FROM varor WHERE namn = kaffe"), "Kolumnen finns inte i tabellen", /`kaffe`.*citattecken/s],
+    ["SQL: misspelt word", sql("SELEC * FROM varor"), "SQL-frågan är fel skriven", /`SELEC`/],
+    ["SQL: unfinished", sql("SELECT * FROM"), "SQL-frågan är fel skriven", /för tidigt/],
+  ];
+  test.each(FALL)("%s", (_namn, kod, rubrik, text) => {
+    const { fel } = e.run(kod);
+    const f = forklaraFel(fel as NonNullable<typeof fel>);
+    expect(f.rubrik).toBe(rubrik);
+    expect(`${f.forklaring} ${f.tips}`).toMatch(text);
+  });
+});
