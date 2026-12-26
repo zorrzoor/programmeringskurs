@@ -61,8 +61,7 @@ Principerna gäller allt som skrivs i kursen och granskas i varje PR som ändrar
    på raden med `+`"), aldrig bara "fel".
 10. **Ledtrådar i tre steg.** Först en knuff, sedan en tydligare ledtråd, sedan nästan svaret. Facit finns alltid
     men visas först efter ett aktivt val.
-11. **Repetition med mellanrum.** Varje modul börjar med två–tre små frågor om det som kom för några lektioner sedan.
-    (Byggs i [#267](https://github.com/zorrzoor/programmeringskurs/issues/267).)
+11. **Repetition med mellanrum.** Modul 2–8 och 10 börjar med två små frågor om det som kom tidigare ("Minns du?").
 12. **Skriv så att det går att läsa högt.** Korta meningar, vardagligt språk, du-form, aktiva verb. Inga
     förkortningar utan förklaring.
 
@@ -208,21 +207,21 @@ kopplingen till Office eller databaser.
 
 70 lektioner i elva moduler. Modul 3–8 och 10 slutar med en blandad övning.
 
-**Tid:** varje lektion och modul visar en uppskattning i kursen ("ca 20 min", "ca 2 h"), för en nybörjare som läser, provar och gör uppgifterna. Den räknas ut av bygget (se [skriva-lektioner](skriva-lektioner.md#tid)) och ska kontrolleras mot riktiga deltagare (#27). Hela kursen beräknas ta **ungefär 28 timmar**, eller ungefär 20 timmar utan de valfria modulerna (8 och 10) och med ett av de tre projekten. Det är flera veckor med en lektion eller två per tillfälle.
+**Tid:** varje lektion och modul visar en uppskattning i kursen ("ca 20 min", "ca 2 h"), för en nybörjare som läser, provar och gör uppgifterna. Den räknas ut av bygget (se [skriva-lektioner](skriva-lektioner.md#tid)) och ska kontrolleras mot riktiga deltagare (#27). Hela kursen beräknas ta **ungefär 28 timmar**, eller ungefär 21 timmar utan de valfria modulerna (8 och 10) och med ett av de tre projekten. Det är flera veckor med en lektion eller två per tillfälle.
 
 | Modul | Rubrik | Lektioner (urval) | Kopplas till | Tid |
 |---|---|---|---|---|
 | 0 | Vad är programmering? | Vad en dator gör; vad ett program är; recept och instruktioner; vad Python är; hur kursen fungerar; att köra första raden | Recept, makron | 1 h 20 min (beräknad) |
 | 1 | Dina första program | `print`; text och tal; räkna med Python; kommentarer; ditt första felmeddelande | Miniräknaren, Excels formelfält | 2 h (beräknad) |
-| 2 | Variabler | Ett namn på ett värde; ändra en variabel; tal och text; sätta ihop text (`f"..."`); fråga användaren (`input`) | Namngivna celler | 1 h 45 min (beräknad) |
+| 2 | Variabler | Ett namn på ett värde; ändra en variabel; tal och text; sätta ihop text (`f"..."`); fråga användaren (`input`) | Namngivna celler | 1 h 50 min (beräknad) |
 | 3 | Val: om och annars | Ja/nej-frågor (jämförelser); `if`; `else`; `elif`; och/eller/inte | `OM()`, filter | 2 h 15 min (beräknad) |
-| 4 | Upprepning | `for`; `range`; summera i en loop; `while`; att avbryta | Fyll nedåt, `SUMMA()` | 2 h (beräknad) |
-| 5 | Listor och uppslag | Listor; gå igenom en lista; ändra och sortera; uppslag (`dict`); lista av poster; unika värden (`set`); delar av en lista; gruppera poster | Kolumn, rad i en tabell | 3 h 40 min (beräknad) |
+| 4 | Upprepning | `for`; `range`; summera i en loop; `while`; att avbryta | Fyll nedåt, `SUMMA()` | 2 h 10 min (beräknad) |
+| 5 | Listor och uppslag | Listor; gå igenom en lista; ändra och sortera; uppslag (`dict`); lista av poster; unika värden (`set`); delar av en lista; gruppera poster | Kolumn, rad i en tabell | 3 h 50 min (beräknad) |
 | 6 | Funktioner | Ge kod ett namn; parametrar; `return`; dela upp ett problem; egna små bibliotek | Makron, namngivna formler | 2 h (beräknad) |
-| 7 | Data och filer | Läsa en CSV-fil; summera per grupp; filtrera; skriva resultat; ett enkelt diagram; topplistor; CSV från svensk Excel; skriva CSV | Kalkylblad, pivottabell | 4 h 5 min (beräknad) |
-| 8 | Databaser med SQL (valfri) | Tabeller; `SELECT` och `WHERE`; `ORDER BY`; `GROUP BY`; `JOIN` | Databasprogram, frågor | 2 h 20 min (beräknad, valfri) |
+| 7 | Data och filer | Läsa en CSV-fil; summera per grupp; filtrera; skriva resultat; ett enkelt diagram; topplistor; CSV från svensk Excel; skriva CSV | Kalkylblad, pivottabell | 4 h (beräknad) |
+| 8 | Databaser med SQL (valfri) | Tabeller; `SELECT` och `WHERE`; `ORDER BY`; `GROUP BY`; `JOIN` | Databasprogram, frågor | 2 h 25 min (beräknad, valfri) |
 | 9 | Egna projekt | Välj ett av tre: hushållsbudget, frågesport, rapport från en CSV-fil; steg-för-steg-guide och förslag på förbättringar | Allt | 3 h 20 min för alla tre (ca 1 h 10 min för ett), beräknad |
-| 10 | Fler verktyg (valfri) | Räkna förekomster (`Counter`); arbeta med text; datum och tid; slumptal; enkla textmönster (`re`) | Textfunktioner, datumfunktioner | 3 h (beräknad, valfri) |
+| 10 | Fler verktyg (valfri) | Räkna förekomster (`Counter`); arbeta med text; datum och tid; slumptal; enkla textmönster (`re`) | Textfunktioner, datumfunktioner | 3 h 10 min (beräknad, valfri) |
 
 Under hela kursen finns **felsökning** som ett återkommande tema ("läs felet, titta i stegvisaren, förenkla"), och en
 **ordlista** som växer.

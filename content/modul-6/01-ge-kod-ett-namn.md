@@ -3,6 +3,31 @@ titel: Ge kod ett namn
 mal: Efter den här lektionen kan du skapa en egen funktion och köra den när du vill.
 ---
 
+## Minns du från modul 5?
+
+```forutsag
+id: m6-minns-1
+kod: |
+  namn = ["Anna", "Bo", "Cia"]
+  print(namn[1])
+svar: "Bo"
+forklaring: "Platserna räknas från 0, så plats 1 är det andra namnet."
+```
+
+```forutsag
+id: m6-minns-2
+kod: |
+  varor = [{"namn": "kaffe", "pris": 30}, {"namn": "te", "pris": 25}]
+  total = 0
+  for v in varor:
+      if v["pris"] > 25:
+          total = total + v["pris"]
+  print(total)
+alternativ: ["55", "30", "25", "2"]
+ratt: 1
+forklaring: "Bara kaffe kostar mer än 25. Te kostar precis 25, och det är inte större än 25."
+```
+
 ## Prova först
 
 Kör koden. Notera att ingenting skrivs ut förrän funktionen anropas på de sista raderna.

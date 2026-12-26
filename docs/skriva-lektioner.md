@@ -58,7 +58,7 @@ Behöver programmet svar på `input()`, ge dem på första raden: `# stdin: Anna
 ### `forutsag`: en fråga innan man kör (visas som "Fråga")
 
 Fyra skrivsätt, välj ett av de två: **flervalsfråga** (`alternativ` + `ratt`, numret från 0) eller **fritt svar** (`svar`).
-Efter svaret får deltagaren köra koden och jämföra. `forklaring` visas efteråt. `id` är valfritt (annars `<lektion>-f<n>`).
+Efter svaret får deltagaren köra koden och jämföra. `forklaring` visas efteråt. `id` är valfritt (annars `<lektion>-f<n>`, där n räknar frågorna utan eget id). Framsteg sparas på id:t, så ge en ny fråga ett eget `id` om den läggs före en befintlig.
 Är `kod` låtsaskod som Python inte kan köra (som "Rad 1: ta fram 7"), skriv `kor: false`: då finns ingen "Kör koden"-knapp.
 Är `kod` riktig Python kontrollerar bygget att det rätta svaret stämmer med det programmet faktiskt skriver ut.
 
@@ -217,6 +217,11 @@ sätter själv en rubrik, **Test** före frågor och **Övning** före övningar
 ändå skrivit dem. Blocken har ingen egen rubrik. Flera frågor eller övningar i rad numreras 1, 2, 3 (en ensam har inget
 nummer). Har lektionstexten precis före en egen rubrik, till exempel `## Steg 2: Summan`, används den, och ingen extra
 rubrik läggs till.
+
+## Repetition
+
+Första lektionen i modul 2–8 och 10 börjar med rubriken "Minns du från modul N?" och två `forutsag` om det som kom tidigare,
+med id `m<modul>-minns-<n>`. De får bara använda det som redan lärts ut.
 
 ## En lektions form
 

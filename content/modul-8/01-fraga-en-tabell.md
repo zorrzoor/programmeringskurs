@@ -3,6 +3,29 @@ titel: Fråga en tabell
 mal: Efter den här lektionen kan du hämta kolumner och rader från en tabell med SELECT.
 ---
 
+## Minns du från modul 7?
+
+```forutsag
+id: m8-minns-1
+kod: |
+  rad = {"vara": "te", "antal": "2"}
+  print(rad["antal"] * 3)
+alternativ: ["6", "222", "Ett felmeddelande"]
+ratt: 1
+forklaring: "Allt som läses från en CSV-fil är text, och en text gånger 3 upprepas tre gånger. Med int(rad[\"antal\"]) * 3 blir det 6."
+```
+
+```forutsag
+id: m8-minns-2
+kod: |
+  antal = {}
+  for vara in ["te", "kaffe", "te"]:
+      antal[vara] = antal.get(vara, 0) + 1
+  print(antal["te"])
+svar: "2"
+forklaring: "antal.get(vara, 0) ger 0 första gången en vara dyker upp. te finns två gånger i listan."
+```
+
 Det här är en valfri modul. Du får använda **SQL**, språket för att fråga databaser, inifrån Python. Tabellerna `varor` och `ordrar` ligger i filen `butik.sql` (en butik med varor och beställningar).
 
 Varje exempel och övning i lektionen börjar med samma sex rader: de skapar en liten databas i minnet från filen `butik.sql` och definierar funktionen `visa`, som kör en SQL-fråga och skriver ut varje rad. Du behöver bara skriva SQL-frågan inom citattecknen i `visa(...)`.

@@ -3,6 +3,33 @@ titel: Upprepa med for
 mal: Efter den här lektionen kan du låta ett program göra samma sak flera gånger med for och range.
 ---
 
+## Minns du från modul 3?
+
+```forutsag
+id: m4-minns-1
+kod: |
+  grader = 12
+  if grader > 20:
+      print("Varmt")
+  elif grader > 10:
+      print("Lagom")
+  else:
+      print("Kallt")
+svar: "Lagom"
+forklaring: "12 är inte större än 20, men större än 10. Den första vägen som stämmer körs, och resten hoppas över."
+```
+
+```forutsag
+id: m4-minns-2
+kod: |
+  timmar = 8
+  timmar += 2
+  print(timmar == 10)
+alternativ: ["10", "True", "False", "timmar == 10"]
+ratt: 1
+forklaring: "timmar har blivit 10. Med == frågar du om två värden är lika, och svaret är True eller False."
+```
+
 ## Prova först
 
 Kör koden. Ändra `3` till `5` och kör igen.
