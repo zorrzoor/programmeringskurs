@@ -271,3 +271,24 @@ describe("the explanation of a real error", () => {
     expect(`${f.forklaring} ${f.tips}`).toMatch(text);
   });
 });
+
+describe("limits and files (#258)", () => {
+  test("the learner's except does not hide that the steps were cut", () => {
+    for (const fangar of ["except Exception:", "except:"]) {
+      const r = e.stega(`i = 0\nwhile i < 1000:\n    try:\n        i = i + 1\n    ${fangar}\n        pass`, { maxSteg: 50 });
+      expect(r.avbruten, fangar).toBe(true);
+      expect(r.steg).toHaveLength(51);
+    }
+  });
+  test("the learner's except Exception does not hide that too much was printed", () => {
+    expect(e.run('for i in range(100):\n    try:\n        print("x" * 50)\n    except Exception:\n        pass', { grans: 1000 }).fel?.typ).toBe("_ForMycket");
+  });
+  test("a file in another encoding is explained, not a crash", () => {
+    const k = e.kontrollera('with open("ut.txt", "w", encoding="cp1252") as f:\n    f.write("å")', { typ: "fil", namn: "ut.txt", forvantat: "å" });
+    expect(k.ok).toBe(false);
+    expect(k.meddelanden.join(" ")).toContain("teckenkodning");
+  });
+  test("a missing last row is said in correct Swedish", () => {
+    expect(e.kontrollera("print(1)", { typ: "utdata", forvantat: "1\n2", ignoreraVersaler: false }).meddelanden.join(" ")).toContain("Det saknas en rad i slutet");
+  });
+});

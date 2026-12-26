@@ -2,7 +2,7 @@
 import type { Block, Filer } from "../kurs-typer.ts";
 import { renderaMarkdown, inline } from "../markdown.ts";
 import type { Kontroll, KorResultat, StegResultat } from "../py/engine.ts";
-import type { KorValj } from "../py/koerare.ts";
+import { Stoppad, type KorValj } from "../py/koerare.ts";
 import { normalisera } from "../py/rattning.ts";
 import { h } from "./dom.ts";
 import type { EditorFabrik } from "./editor.ts";
@@ -31,6 +31,7 @@ export interface Kontext {
 /** Run / Stop buttons and the running of code into an output panel, shared by examples and exercises. */
 function skapaKorning(ctx: Kontext, stdin: string[], ut: Utdata, hamtaKod: () => string, filer?: Filer) {
   let kor = false;
+  let omgang = 0;
   const korKnapp = h("button", { type: "button" }, "▶ Kör");
   const stoppKnapp = h("button", { type: "button", class: "sekundar", hidden: true }, "■ Stoppa");
   const tillstand = (pagar: boolean) => {
@@ -39,6 +40,10 @@ function skapaKorning(ctx: Kontext, stdin: string[], ut: Utdata, hamtaKod: () =>
     (stoppKnapp as HTMLElement).hidden = !pagar;
   };
   const valj = (): KorValj => ({ stdin, filer, onUtdata: ut.skriv, fraga: () => ut.fraga() });
+  const laddfel = (err: unknown) => {
+    if (err instanceof Stoppad) ut.meddela("Programmet avbröts. Kör det igen när du vill.");
+    else ut.meddela("Python kunde inte laddas. Kontrollera nätet och tryck igen, eller ladda om sidan.", "fel");
+  };
   const laddar = async () => {
     ut.meddela("Python laddas (första gången tar det några sekunder) …");
     await ctx.koerare.start();
@@ -70,8 +75,8 @@ function skapaKorning(ctx: Kontext, stdin: string[], ut: Utdata, hamtaKod: () =>
           yta.replaceChildren();
         });
         yta.append(sv.rot);
-      } catch {
-        ut.meddela("Python kunde inte laddas. Kontrollera nätet och tryck igen, eller ladda om sidan.", "fel");
+      } catch (err) {
+        laddfel(err);
       } finally {
         (stegKnapp as HTMLButtonElement).disabled = false;
       }
@@ -87,17 +92,19 @@ function skapaKorning(ctx: Kontext, stdin: string[], ut: Utdata, hamtaKod: () =>
     async kor<T>(jobb: (v: KorValj) => Promise<T>): Promise<T | undefined> {
       ut.rensa();
       tillstand(true);
-      let stoppad = false;
-      stoppKnapp.addEventListener("click", () => (stoppad = true), { once: true });
+      const min = ++omgang;
+      // Stop has already freed the buttons and said so: what the stopped run ends with is not shown (#258).
+      const stoppad = () => !kor || min !== omgang;
       try {
         await laddar();
         const r = await jobb(valj());
-        if (stoppad) return undefined;
+        if (stoppad()) return undefined;
         tillstand(false);
         return r;
-      } catch {
+      } catch (err) {
+        if (stoppad()) return undefined;
         tillstand(false);
-        ut.meddela("Python kunde inte laddas. Kontrollera nätet och tryck igen, eller ladda om sidan.", "fel");
+        laddfel(err);
         return undefined;
       }
     },

@@ -24,7 +24,7 @@ describe("jamforUtdata", () => {
   });
   test("too many and too few lines", () => {
     expect(jamforUtdata("1\n2\n3", "1\n2", false)).toEqual(["Du skrev ut 3 rader, men vi väntade oss 2.", "Du har en extra rad i slutet: `3`"]);
-    expect(jamforUtdata("1", "1\n2", false)).toEqual(["Du skrev ut 1 rad, men vi väntade oss 2.", "Det saknar en rad i slutet: vi ville ha `2`"]);
+    expect(jamforUtdata("1", "1\n2", false)).toEqual(["Du skrev ut 1 rad, men vi väntade oss 2.", "Det saknas en rad i slutet: vi ville ha `2`"]);
   });
   test("blank lines are shown in words", () => {
     expect(jamforUtdata("a\n\nb", "a\nb", false)[1]).toContain("(en tom rad)");

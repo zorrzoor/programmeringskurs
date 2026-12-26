@@ -118,7 +118,7 @@ export class PyEngine {
         }
       }
     } else if (ratta.typ === "fil") {
-      const svar = JSON.parse(this.fn("_las_fil")(ratta.namn)) as { finns: boolean; text: string };
+      const svar = JSON.parse(this.fn("_las_fil")(ratta.namn)) as { finns: boolean; text: string; annanKodning?: boolean };
       meddelanden = jamforFil(ratta.namn, svar, ratta.forvantat);
     } else if (ratta.typ === "variabler") {
       for (const [namn, forvantat] of Object.entries(ratta.forvantat)) {

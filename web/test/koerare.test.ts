@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { Koerare, type WorkerLike } from "../src/py/koerare.ts";
+import { Koerare, Stoppad, type WorkerLike } from "../src/py/koerare.ts";
 
 class FakeWorker implements WorkerLike {
   onmessage: ((e: MessageEvent) => void) | null = null;
@@ -171,5 +171,29 @@ describe("Koerare", () => {
       workers[0]?.onerror?.(new Event("error"));
       await expect(p).rejects.toThrow(/kunde inte laddas/);
     });
+  });
+});
+
+describe("stop while Python loads (#258)", () => {
+  test("whoever waits hears it at once, and nothing more when the load time is up", async () => {
+    vi.useFakeTimers();
+    const tysta: FakeWorker[] = [];
+    const k2 = new Koerare(() => {
+      const w = new FakeWorker();
+      w.autoStart = tysta.length > 0; // the first never finishes loading
+      tysta.push(w);
+      return w;
+    });
+    const fel: unknown[] = [];
+    k2.start().catch((e: unknown) => fel.push(e));
+    k2.stoppaWorker();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fel).toHaveLength(1);
+    expect(fel[0]).toBeInstanceOf(Stoppad);
+    expect(tysta.map((w) => w.terminated)).toEqual([true, false]);
+    await vi.advanceTimersByTimeAsync(130_000);
+    expect(fel).toHaveLength(1);
+    await k2.start(); // the new worker is ready
+    expect(tysta).toHaveLength(2);
   });
 });
