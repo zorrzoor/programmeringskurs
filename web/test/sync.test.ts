@@ -47,6 +47,34 @@ describe("ProgressSync", () => {
     expect(storage.data.size).toBe(0); // nothing left queued
   });
 
+  test("a lesson or code changed while the last one is being sent is sent too (#258)", async () => {
+    const s = make();
+    await s.load();
+    const { saveLastLesson, saveExercise } = api;
+    const lessons: string[] = [];
+    api.saveLastLesson = async (name: string, lesson: string) => {
+      lessons.push(lesson);
+      if (lesson === "l1") s.setLastLesson("l2");
+      return saveLastLesson.call(api, name, lesson);
+    };
+    api.saveExercise = async (...args: Parameters<typeof saveExercise>) => {
+      const saved = await saveExercise.apply(api, args);
+      if (args[2].kod === "a") {
+        s.save("o1", { kod: "ab" });
+        queueMicrotask(() => queueMicrotask(() => queueMicrotask(() => seen.push(s.exercise("o1")?.kod))));
+      }
+      return saved;
+    };
+    const seen: (string | undefined)[] = [];
+    s.save("o1", { kod: "a" });
+    s.setLastLesson("l1");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(lessons.at(-1)).toBe("l2");
+    expect(seen).toEqual(["ab"]); // the answer about "a" does not replace what was written after it
+    expect(api.people.get("fia")!.ovningar.o1?.kod).toBe("ab");
+    expect(s.status).toBe("sparat");
+  });
+
   test("many quick changes are sent as one", async () => {
     const s = make();
     await s.load();

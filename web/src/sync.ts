@@ -118,7 +118,7 @@ export class ProgressSync {
       for (const [id, p] of Object.entries(this.queue)) {
         try {
           const saved = await this.api.saveExercise(this.name, id, p);
-          this.progress.ovningar[id] = saved;
+          if (this.queue[id] === p) this.progress.ovningar[id] = saved; // otherwise what was written meanwhile is newer
         } catch (err) {
           if (errorKind(err) !== "ovning") throw err;
           // Refused for good (too long, too many exercises …): sending it again would fail the same way and hold up the
@@ -129,8 +129,9 @@ export class ProgressSync {
         if (this.queue[id] === p) delete this.queue[id]; // not changed again while it was being sent
       }
       if (this.lastLesson) {
-        await this.api.saveLastLesson(this.name, this.lastLesson);
-        this.lastLesson = null;
+        const sent = this.lastLesson;
+        await this.api.saveLastLesson(this.name, sent);
+        if (this.lastLesson === sent) this.lastLesson = null; // not changed again while it was being sent (#258)
       }
       this.persistQueue();
       this.setStatus(this.hasPending() ? "sparas" : refused ? "avvisad" : "sparat");

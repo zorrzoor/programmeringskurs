@@ -32,9 +32,14 @@ const AVBRUTEN = { typ: "_Avbrutet", meddelande: "", rad: null };
 /** How long loading Pyodide (about 10 MB) may take before it counts as failed (#192). */
 const LADDTID_MS = 120_000;
 
+/** Loading was given up because the worker was stopped, not because it failed (#258). */
+export class Stoppad extends Error {}
+
 export class Koerare {
   private worker: WorkerLike | undefined;
   private klar: Promise<void> | undefined;
+  /** Rejects the load that is under way; does nothing once it is done. */
+  private avbrytLaddning: (() => void) | undefined;
   private sab: SharedArrayBuffer | null = null;
   private nastaId = 1;
   private readonly skapa: () => WorkerLike;
@@ -72,7 +77,7 @@ export class Koerare {
     this.sab = typeof SharedArrayBuffer !== "undefined" && globalThis.crossOriginIsolated ? new SharedArrayBuffer(8 + 8192) : null;
     const klar = new Promise<void>((resolve, reject) => {
       let laddad = false;
-      const misslyckas = (varfor: string) => {
+      const misslyckas = (varfor: string, fel = new Error(`Python kunde inte laddas: ${varfor}`)) => {
         if (laddad) return;
         laddad = true;
         clearTimeout(timer);
@@ -81,8 +86,9 @@ export class Koerare {
           this.worker = undefined;
           this.klar = undefined;
         }
-        reject(new Error(`Python kunde inte laddas: ${varfor}`));
+        reject(fel);
       };
+      this.avbrytLaddning = () => misslyckas("", new Stoppad("stoppad"));
       const timer = setTimeout(() => misslyckas("det tog för lång tid"), this.laddtidMs);
       w.onmessage = (ev) => {
         const m = ev.data as { typ: string; id?: number; text?: string; resultat?: Svar };
@@ -184,6 +190,7 @@ export class Koerare {
    * still running ends as cancelled (so its block's buttons are reset, #191), and a new worker starts loading.
    */
   stoppaWorker(): void {
+    this.avbrytLaddning?.(); // otherwise whoever waits for the load hears nothing until the load time is up (#258)
     this.worker?.terminate();
     this.worker = undefined;
     this.klar = undefined;

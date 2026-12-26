@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { Block } from "../src/kurs-typer.ts";
 import type { Kontroll, KorResultat, StegResultat } from "../src/py/engine.ts";
+import { Stoppad } from "../src/py/koerare.ts";
 import { renderBlock, type KoerareLike, type Kontext } from "../src/ui/block.ts";
 import { hittaLektion } from "../src/kurs.ts";
 import { visaLektion } from "../src/ui/lektion.ts";
@@ -122,6 +123,22 @@ describe("exempel", () => {
     expect(k.stoppad).toBe(1);
     expect((r.querySelector("button") as HTMLButtonElement).disabled).toBe(false);
     expect(r.textContent).toContain("Du stoppade programmet");
+  });
+  test("Stoppa while Python loads: no message about a failed load, and the block can run again (#258)", async () => {
+    let avvisa: (e: Error) => void = () => {};
+    k.start = () => new Promise((_, reject) => (avvisa = reject));
+    k.stoppaWorker = () => avvisa(new Stoppad("stoppad"));
+    const r = renderBlock(B, ctx());
+    klicka(r, "Kör");
+    klicka(r, "Stoppa");
+    await tick();
+    expect(r.textContent).toContain("Du stoppade programmet");
+    expect(r.textContent).not.toContain("kunde inte laddas");
+    k.start = () => Promise.resolve();
+    klicka(r, "Kör");
+    await tick();
+    expect(r.querySelector("pre.utdata")?.textContent).toBe("5\n");
+    expect((r.querySelector("button") as HTMLButtonElement).disabled).toBe(false);
   });
   test("Python that cannot load gives a message, not a stuck button", async () => {
     k.start = () => Promise.reject(new Error("nej"));

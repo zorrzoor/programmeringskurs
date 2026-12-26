@@ -109,6 +109,7 @@ test("the whole course flow in one browser", async ({ page, browser }) => {
   await page.getByRole("button", { name: "▶ Kör" }).first().click();
   await page.getByRole("button", { name: "■ Stoppa" }).first().click();
   await expect(page.getByText("Du stoppade programmet.")).toBeVisible();
+  await expect(page.locator(".fel-ruta")).toHaveCount(0); // stopping is not an error (#258)
   await skrivKod(page, 'print("igen")', 0);
   await page.getByRole("button", { name: "▶ Kör" }).first().click();
   await expect(page.locator("pre.utdata").first()).toHaveText("igen\n");

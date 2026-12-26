@@ -64,7 +64,7 @@ export function jamforUtdata(faktisk: string, forvantat: string, ignoreraVersale
   } else if (a.length > f.length) {
     messages.push(`Du har en extra rad i slutet: ${visa(a[f.length] as string)}`);
   } else {
-    messages.push(`Det saknar en rad i slutet: vi ville ha ${visa(f[a.length] as string)}`);
+    messages.push(`Det saknas en rad i slutet: vi ville ha ${visa(f[a.length] as string)}`);
   }
   return messages;
 }
@@ -124,8 +124,9 @@ export const jamforVariabel = (namn: string, svar: { finns: boolean; lika: boole
 };
 
 /** Messages for a file that the program should have written; an empty list when its content matches. */
-export function jamforFil(namn: string, svar: { finns: boolean; text: string }, forvantat: string): string[] {
+export function jamforFil(namn: string, svar: { finns: boolean; text: string; annanKodning?: boolean }, forvantat: string): string[] {
   if (!svar.finns) return [`Filen \`${namn}\` finns inte. Har du skrivit den med \`open("${namn}", "w")\`?`];
+  if (svar.annanKodning) return [`Filen \`${namn}\` finns, men den är sparad med en annan teckenkodning än uppgiften väntar sig. Öppna den med \`encoding="utf-8"\` när du skriver till den.`];
   const a = normalisera(svar.text, false);
   const f = normalisera(forvantat, false);
   if (a.length === f.length && a.every((r, i) => r === f[i])) return [];

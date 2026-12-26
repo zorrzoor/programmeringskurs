@@ -22,8 +22,11 @@ def _las_fil(namn):
             return json.dumps({"finns": True, "text": f.read()})
     except OSError:
         return json.dumps({"finns": False, "text": ""})
+    except UnicodeDecodeError:
+        return json.dumps({"finns": True, "text": "", "annanKodning": True})
 
-class _ForMycket(Exception):
+# The limits are BaseException, so that "except Exception" in the learner's code does not catch them (#258).
+class _ForMycket(BaseException):
     pass
 
 def _lika(a, b):
@@ -192,7 +195,7 @@ def _krav(kod, krav_json):
             saknas.append(k)
     return json.dumps(saknas)
 
-class _ForMangaSteg(Exception):
+class _ForMangaSteg(BaseException):
     pass
 
 def _visa(v):
@@ -220,10 +223,12 @@ def _stega(kod, cb, limit, maxsteg):
     fel = None
 
     def spar(frame, event, arg):
+        nonlocal avbruten
         if frame.f_code.co_filename != "<kod>":
             return None
         if event == "line":
             if len(steg) >= maxsteg:
+                avbruten = True  # said here too: a bare "except:" catches even this, and the tracing has then ended
                 raise _ForMangaSteg()
             namn = frame.f_code.co_name
             steg.append({"rad": frame.f_lineno, "variabler": _snap(frame), "utdata": ut.text, "funktion": None if namn == "<module>" else namn})
@@ -233,7 +238,7 @@ def _stega(kod, cb, limit, maxsteg):
         sys.settrace(spar)
         exec(compile(kod, "<kod>", "exec"), _ns)
     except _ForMangaSteg:
-        avbruten = True
+        pass
     except BaseException as e:
         fel = _fel(e)
     finally:
