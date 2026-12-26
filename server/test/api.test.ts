@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, type Server } from "node:http";
+import { createServer, request, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -54,6 +54,19 @@ describe("names", () => {
   test("health check", async () => {
     const r = await call("GET", "/api/halsa");
     assert.deepEqual([r.status, r.body], [200, { ok: true }]);
+  });
+
+  test("an address that cannot be parsed gives 400 and the server keeps running", async () => {
+    // node:http sends the path as it is; fetch would normalise it or refuse.
+    const status = (path: string) =>
+      new Promise<number | undefined>((resolve, reject) => {
+        request(base, { path }, (res) => {
+          res.resume();
+          resolve(res.statusCode);
+        }).on("error", reject).end();
+      });
+    for (const path of ["//", "//[", "http://"]) assert.equal(await status(path), 400, path);
+    assert.equal((await call("GET", "/api/halsa")).status, 200);
   });
 
   test("create, list sorted, reject duplicates regardless of case", async () => {
