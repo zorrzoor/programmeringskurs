@@ -76,6 +76,15 @@ test("the whole course flow in one browser", async ({ page, browser }) => {
   await page.getByRole("button", { name: "✓ Kontrollera" }).click();
   await expect(page.getByText("Rätt! Bra jobbat.")).toBeVisible();
 
+  // Guess first: the button that runs a question's code comes with the answer (#275)
+  await page.goto("/#/lektion/m1-kommentarer");
+  await expect(page.getByLabel("A och C", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "▶ Kör koden och se" })).toHaveCount(0);
+  await page.getByLabel("Bara A", { exact: true }).check();
+  await page.getByRole("button", { name: "Svara" }).first().click();
+  await page.getByRole("button", { name: "▶ Kör koden och se" }).click();
+  await expect(page.locator(".forutsag pre.utdata").first()).toHaveText("A\nC\n");
+
   // The step-by-step view: step through and watch the variable change
   await page.goto("/#/lektion/m2-andra-en-variabel");
   await page.getByRole("button", { name: "⏭ Stegvis" }).first().click();

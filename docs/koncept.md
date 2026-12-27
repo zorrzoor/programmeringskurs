@@ -198,7 +198,7 @@ En lektion följer alltid samma ordning, så att man vet vad som väntar:
 2. **Prova.** Ett körbart exempel att köra och ändra.
 3. **Förklaring.** Några korta stycken, en jämförelse med Office, ett ord i taget.
 4. **Se vad som händer.** Stegvisaren på exemplet.
-5. **Förutsäg.** "Vad skrivs ut?" med val eller fritt svar, innan man kör.
+5. **Förutsäg.** "Vad skrivs ut?" med val eller fritt svar, innan man kör. Knapparna som kör koden visas först efter svaret.
 6. **Gör själv.** En till tre övningar i stigande svårighet.
 7. **Sammanfattning.** Tre punkter: det här lärde du dig.
 

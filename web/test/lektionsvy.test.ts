@@ -200,6 +200,8 @@ describe("forutsag", () => {
   });
   test("pseudo-code has no run button", () => {
     const r = renderBlock({ ...FLER, kor: false } as Block, ctx());
+    (r.querySelector("#f1-a1") as HTMLInputElement).click();
+    klicka(r, "Svara");
     expect(r.textContent).not.toContain("Kör koden");
   });
   test("already done shows as done without saving again", () => {
@@ -208,8 +210,37 @@ describe("forutsag", () => {
     expect((r.querySelector(".klar-marke") as HTMLElement).hidden).toBe(false);
     expect(klarAnrop).toBe(0);
   });
+  // #275: guess first, then run.
+  const korKnappar = (r: HTMLElement) => [...r.querySelectorAll("button")].map((b) => b.textContent).filter((t) => /Kör koden och se|Stegvis/.test(t ?? ""));
+  test.each([["a wrong", 0], ["a right", 1]])("the buttons that run the code come with %s answer, once", (_namn, val) => {
+    const r = renderBlock(FLER, ctx());
+    expect(korKnappar(r)).toEqual([]);
+    klicka(r, "Svara"); // nothing chosen yet
+    expect(korKnappar(r)).toEqual([]);
+    (r.querySelector(`#f1-a${val}`) as HTMLInputElement).click();
+    expect(korKnappar(r)).toEqual([]);
+    klicka(r, "Svara");
+    klicka(r, "Svara");
+    expect(korKnappar(r)).toEqual(["▶ Kör koden och se", "⏭ Stegvis"]);
+  });
+  test("an empty free-text answer is not a guess", () => {
+    const r = renderBlock({ ...FLER, alternativ: [], ratt: -1, svar: "Hej" }, ctx());
+    klicka(r, "Svara");
+    expect(r.textContent).toContain("Skriv din gissning först.");
+    expect(korKnappar(r)).toEqual([]);
+    (r.querySelector("#f1-svar") as HTMLInputElement).value = "hopp";
+    klicka(r, "Svara");
+    expect(r.textContent).toContain("Inte riktigt");
+    expect(korKnappar(r)).toHaveLength(2);
+  });
+  test("a question that is already done can be run at once", () => {
+    sparat.f1 = { klar: true };
+    expect(korKnappar(renderBlock(FLER, ctx()))).toHaveLength(2);
+  });
   test("'Kör koden och se' runs the shown code", async () => {
     const r = renderBlock(FLER, ctx());
+    (r.querySelector("#f1-a0") as HTMLInputElement).click();
+    klicka(r, "Svara");
     klicka(r, "Kör koden och se");
     await tick();
     expect(k.koerda).toEqual(["print(1+1)"]);
