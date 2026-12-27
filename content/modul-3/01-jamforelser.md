@@ -97,7 +97,7 @@ id: m3-jamfor-alder
 uppgift: "Variabeln `alder` finns redan. Skriv ut om `alder` är minst 18, alltså om `alder >= 18`."
 start: |
   alder = 17
-ratta: {utdata: "False", fall: [{varden: {alder: 20}, utdata: "True"}]}
+ratta: {utdata: "False", fall: [{varden: {alder: 20}, utdata: "True"}, {varden: {"alder": 18}, utdata: "True"}]}
 ledtradar:
   - Använd variabeln i jämförelsen, inom print.
   - Minst 18 betyder större än eller lika med 18.

@@ -80,7 +80,7 @@ uppgift: "Räkna ut omsättningen (antal gånger pris) per vara från `forsaljni
 krav: ["anropa:DictWriter"]
 start: |
   import csv
-ratta: {"fil": "omsattning.csv", "innehall": "vara,summa\nkaffe,120\nte,75\nbulle,60"}
+ratta: {"fil": "omsattning.csv", "innehall": "vara,summa\nkaffe,120\nte,75\nbulle,60", fall: [{andra_tal: true, innehall: "vara,summa\nkaffe,610\nte,408\nbulle,279"}]}
 ledtradar:
   - "Räkna först omsättningen per vara, och skriv sedan filen med DictWriter."
   - "Öppna omsattning.csv med \"w\", newline=\"\" och skapa en DictWriter med fieldnames=[\"vara\", \"summa\"]."
@@ -109,7 +109,7 @@ start: |
   import csv
 
   adresser = [{"namn": "Anna", "adress": "Storgatan 1, Lund"}, {"namn": "Bo", "adress": "Kungsgatan 5"}]
-ratta: {"fil": "adresser.csv", "innehall": "namn,adress\nAnna,\"Storgatan 1, Lund\"\nBo,Kungsgatan 5"}
+ratta: {"fil": "adresser.csv", "innehall": "namn,adress\nAnna,\"Storgatan 1, Lund\"\nBo,Kungsgatan 5", fall: [{varden: {"adresser": [{"namn": "Cia", "adress": "Ågatan 2, Umeå"}]}, innehall: "namn,adress\nCia,\"Ågatan 2, Umeå\""}]}
 ledtradar:
   - "Använd csv.DictWriter, så får värden med komma citattecken automatiskt."
   - "Skapa skrivaren med fieldnames=[\"namn\", \"adress\"], skriv rubriken och sedan alla rader."
@@ -130,7 +130,7 @@ id: m7-skriv-csv-extra-kolumn
 uppgift: "Läs `forsaljning.csv` och skriv en ny fil `med_summa.csv` med alla ursprungliga kolumner plus en kolumn `summa` (antal gånger pris) för varje rad."
 start: |
   import csv
-ratta: {"fil": "med_summa.csv", "innehall": "vara,antal,pris,summa\nkaffe,3,30,90\nte,2,25,50\nkaffe,1,30,30\nbulle,4,15,60\nte,1,25,25"}
+ratta: {"fil": "med_summa.csv", "innehall": "vara,antal,pris,summa\nkaffe,3,30,90\nte,2,25,50\nkaffe,1,30,30\nbulle,4,15,60\nte,1,25,25", fall: [{andra_tal: true, innehall: "vara,antal,pris,summa\nkaffe,7,61,427\nte,5,51,255\nkaffe,3,61,183\nbulle,9,31,279\nte,3,51,153"}]}
 ledtradar:
   - "Läs raderna till en lista först, lägg till en nyckel summa i varje rad och skriv sedan filen."
   - "fieldnames ska innehålla de fyra kolumnerna i ordning: vara, antal, pris, summa."

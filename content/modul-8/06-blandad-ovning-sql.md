@@ -71,7 +71,7 @@ start: |
   def visa(sql):
       for rad in db.execute(sql):
           print(*rad)
-ratta: {utdata: "kaka"}
+ratta: {utdata: "kaka", fall: [{byt: {"'bulle', 'bakverk', 15": "'bulle', 'bakverk', 45"}, utdata: "bulle"}]}
 ledtradar:
   - Välj bakverk först, sortera sedan och ta en rad.
   - WHERE kategori = 'bakverk', ORDER BY pris DESC och LIMIT 1.

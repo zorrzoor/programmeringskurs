@@ -115,7 +115,8 @@ ratta: {utdata: "Underkänd", fall: [{varden: {betyg: 75}, utdata: "Godkänd"}, 
 
 `varden` byter värdet i den första tilldelningen till variabeln i elevens kod (eller sätter variabeln först, om koden
 saknar den), `stdin` ger andra svar till `input()`, och `andra_tal: true` byter varje heltal n i lektionens filer mot
-2n + 1 (andra värden, samma ordning mellan dem; för övningar som läser en CSV-fil eller `butik.sql`, #220). Fallen prövas bara när det första svaret är rätt, och det första
+2n + 1 (andra värden, samma ordning mellan dem; för övningar som läser en CSV-fil eller `butik.sql`, #220). Ska ordningen
+ändras (vilken vara är dyrast?) byter `byt: {"te,2,25": "te,5,25"}` text i filerna i stället (#271). Fallen prövas bara när det första svaret är rätt, och det första
 fall som inte stämmer förklaras: "när `betyg` är `75` ska utskriften vara `Godkänd`, men programmet skrev `Underkänd`".
 Går det inte att variera något (en uppgift utan variabler) används i stället `krav`. `web/test/facit.test.ts` underkänner
 en ny utdata-övning som godkänns av ren utskrift, utom de som står med motivering i dess undantagslistor.
@@ -161,7 +162,14 @@ innehall: |
 ````
 
 En övning kan kräva att programmet **skriver** en fil, med `ratta: {fil: resultat.txt, innehall: "kaffe: 90\nte: 50"}`. Innehållet
-jämförs rad för rad som utskrift (avslutande blanksteg och tomma rader sist räknas inte).
+jämförs rad för rad som utskrift (avslutande blanksteg och tomma rader sist räknas inte). Den tar också `fall`, med `innehall` i
+stället för `utdata`.
+
+En utdata-övning kan också kräva vad variablerna innehåller efteråt: `ratta: {utdata: "Volvo", variabler: {bil: {marke: "Volvo"}}}`.
+
+**Välj fall som avslöjar felet** (#271), inte bara andra värden: gränsvärdet självt vid `>` och `>=` (18 för "minst 18"), ett
+värde som ska ge det andra svaret vid `or`, och en ordning där det rätta svaret inte råkar stå först, sist eller först i alfabetet.
+Vanliga felaktiga lösningar står i `web/test/fel-losningar.test.ts` och ska underkännas där.
 
 ### `ruta`: en inramad ruta
 

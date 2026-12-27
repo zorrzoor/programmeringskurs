@@ -117,7 +117,7 @@ start: |
           print("Fel!")
   print(f"Poäng: {poang} av {len(fragor)}")
 stdin: ["Stockholm", "5"]
-ratta: {"utdata": "Vilken är Sveriges huvudstad?\nRätt!\nVad är 2 + 2?\nFel! Rätt svar: 4\nPoäng: 1 av 2"}
+ratta: {"utdata": "Vilken är Sveriges huvudstad?\nRätt!\nVad är 2 + 2?\nFel! Rätt svar: 4\nPoäng: 1 av 2", fall: [{stdin: ["Göteborg", "5"], utdata: "Vilken är Sveriges huvudstad?\nFel! Rätt svar: Stockholm\nVad är 2 + 2?\nFel! Rätt svar: 4\nPoäng: 0 av 2"}]}
 ledtradar:
   - "Du behöver bara ändra texten i else-grenen."
   - "Rätt svar finns i f[\"svar\"]."

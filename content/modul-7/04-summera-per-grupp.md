@@ -103,7 +103,7 @@ uppgift: "Skriv ut namnet på den vara som har högst omsättning (antal gånger
 krav: ["anropa:open"]
 start: |
   import csv
-ratta: {utdata: "kaffe"}
+ratta: {utdata: "kaffe", fall: [{byt: {"te,2,25": "te,5,25", "te,1,25": "te,4,25", "bulle,4,15": "bulle,12,15"}, utdata: "te"}]}
 ledtradar:
   - Börja med att räkna ut omsättningen per vara, precis som i förra uppgiften.
   - Gå sedan igenom uppslaget och håll reda på den vara som har störst summa.

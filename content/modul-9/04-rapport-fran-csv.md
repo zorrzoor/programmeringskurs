@@ -76,7 +76,7 @@ id: m9-rapport-fil
 uppgift: "Skriv en fil `rapport.txt` med första raden `Totalt: 30 timmar` och sedan en rad per projekt på formen `webb: 19`, i den ordning projekten först förekommer."
 start: |
   import csv
-ratta: {"fil": "rapport.txt", "innehall": "Totalt: 30 timmar\nwebb: 19\napp: 11"}
+ratta: {"fil": "rapport.txt", "innehall": "Totalt: 30 timmar\nwebb: 19\napp: 11", fall: [{andra_tal: true, innehall: "Totalt: 65 timmar\nwebb: 41\napp: 24"}]}
 ledtradar:
   - "Räkna både totalen och timmarna per projekt medan du läser filen, och skriv sedan rapporten."
   - "Öppna rapport.txt med \"w\", och kom ihåg radbyte (\\n) efter varje rad."

@@ -121,7 +121,7 @@ test("invalid lessons are reported with file and line", () => {
   fails("```ovning\nid: Stor\nuppgift: u\n```\n", /ogiltigt id/, 6);
   fails("```ovning\nid: a\nuppgift: u\nratta: {utdata: \"1\"}\nledtradar: [a, b]\nfacit: x\n```\n", /exakt tre/, 6);
   fails("```ovning\nid: a\nuppgift: u\nratta: {utdata: 1}\nledtradar: [a, b, c]\nfacit: x\n```\n", /ska vara text/, 6);
-  fails("```ovning\nid: a\nuppgift: u\nratta: {utdata: \"1\", variabler: {a: 1}}\nledtradar: [a, b, c]\nfacit: x\n```\n", /exakt en/, 6);
+  fails("```ovning\nid: a\nuppgift: u\nratta: {utdata: \"1\", funktion: f}\nledtradar: [a, b, c]\nfacit: x\n```\n", /exakt en/, 6);
   fails("```ovning\nid: a\nuppgift: u\nratta: {utdata: \"1\"}\nledtradar: [a, b, c]\n```\n", /"facit" saknas/, 6);
   fails("```forutsag\nkod: x\nalternativ: [a, b]\nratt: 5\n```\n", /"ratt" ska vara numret/, 6);
   fails("```forutsag\nkod: x\n```\n", /"svar" saknas/, 6);
@@ -318,5 +318,19 @@ test("ratta.fall: more cases for an output exercise, validated (#204)", () => {
   assert.throws(() => med('{utdata: "1", fall: []}'), /ratta.fall/);
   assert.throws(() => med('{utdata: "1", fall: [{utdata: "2"}]}'), /ratta.fall/);
   assert.throws(() => med('{utdata: "1", fall: [{varden: {}, utdata: "2"}]}'), /varden/);
+});
+
+test("ratta: output and variables together (#271)", () => {
+  const b = parse(OVNING().replace('ratta: {utdata: "26000"}', 'ratta: {utdata: "26000", variabler: {lon: 26000}}')).block.find((x) => x.typ === "ovning");
+  assert.deepEqual(b && b.typ === "ovning" ? b.ratta : null, { typ: "utdata", forvantat: "26000", ignoreraVersaler: false, variabler: { lon: 26000 } });
+});
+
+test("ratta.fall: files with replaced text, also for an exercise that writes a file (#271)", () => {
+  const med = (ratta: string) => parse("```fil\nnamn: a.csv\ninnehall: |\n  te,2\n```\n" + OVNING().replace('ratta: {utdata: "26000"}', `ratta: ${ratta}`));
+  const b = med('{fil: ut.txt, innehall: "2", fall: [{byt: {"te,2": "te,5"}, innehall: "5"}]}').block.find((x) => x.typ === "ovning");
+  assert.deepEqual(b && b.typ === "ovning" ? b.ratta : null, { typ: "fil", namn: "ut.txt", forvantat: "2", fall: [{ utdata: "5", byt: { "te,2": "te,5" } }] });
+  assert.throws(() => med('{utdata: "2", fall: [{byt: {"te,3": "te,5"}, utdata: "5"}]}'), /"te,3" finns inte/);
+  assert.throws(() => med('{utdata: "2", fall: [{byt: {"te,2": 5}, utdata: "5"}]}'), /byt ska vara/);
+  assert.throws(() => med('{fil: ut.txt, innehall: "2", fall: [{andra_tal: true, utdata: "5"}]}'), /"innehall"/);
 });
 

@@ -97,7 +97,7 @@ uppgift: "Skriv ut namnet på den vara som har högst pris. Om flera har samma h
 krav: ["anropa:open"]
 start: |
   import csv
-ratta: {utdata: "kaffe"}
+ratta: {utdata: "kaffe", fall: [{byt: {"bulle,4,15": "bulle,4,120"}, utdata: "bulle"}]}
 ledtradar:
   - Håll reda på det högsta priset hittills och vilken vara det hör till.
   - Börja med ett lågt pris, till exempel 0, och uppdatera båda när du hittar ett högre.

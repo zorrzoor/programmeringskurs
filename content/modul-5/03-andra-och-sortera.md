@@ -85,7 +85,7 @@ id: m5-andra-finns
 uppgift: "Skriv ut `Finns` om namnet `Bo` finns i listan `namn`, annars `Finns inte`."
 start: |
   namn = ["Anna", "Bo", "Cia"]
-ratta: {utdata: "Finns", fall: [{varden: {"namn": ["Annaa", "Boa", "Ciaa"]}, utdata: "Finns inte"}]}
+ratta: {utdata: "Finns", fall: [{varden: {"namn": ["Annaa", "Boa", "Ciaa"]}, utdata: "Finns inte"}, {varden: {"namn": ["Dan", "Eva", "Bo"]}, utdata: "Finns"}]}
 ledtradar:
   - Du behöver en if och ett villkor som kollar om något finns i en lista.
   - Villkoret skrivs med ordet in.
