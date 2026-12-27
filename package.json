@@ -20,7 +20,7 @@
     "jsdom": "31.3.0",
     "pyodide": "314.0.8",
     "typescript": "5.9.3",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
     "yaml": "2.9.1"
   },
@@ -29,7 +29,7 @@
     "@codemirror/lang-python": "6.2.1",
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.3",
+    "@codemirror/view": "6.44.5",
     "@lezer/highlight": "1.2.5"
   }
 }
