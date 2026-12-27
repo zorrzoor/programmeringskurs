@@ -53,7 +53,7 @@ id: m7-blandat-storkunder
 uppgift: "Skriv en fil `storkunder.txt` med namnen på de kunder vars totala belopp är över 500, ett namn per rad, i den ordning kunderna först förekommer."
 start: |
   import csv
-ratta: {fil: storkunder.txt, innehall: "Anna\nCia"}
+ratta: {fil: storkunder.txt, innehall: "Anna\nCia", fall: [{byt: {"Anna,200": "Anna,0", "Bo,300": "Bo,600"}, innehall: "Bo\nCia"}]}
 ledtradar:
   - Räkna först totalen per kund.
   - Gå sedan igenom summorna och skriv bara de som är över 500.

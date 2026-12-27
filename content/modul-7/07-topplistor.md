@@ -95,7 +95,7 @@ uppgift: "Skriv ut namnet på den vara som har lägst omsättning."
 krav: ["anropa:open"]
 start: |
   import csv
-ratta: {"utdata": "bulle"}
+ratta: {"utdata": "bulle", fall: [{byt: {"bulle,4,15": "bulle,40,15"}, utdata: "te"}]}
 ledtradar:
   - "Räkna omsättning per vara först."
   - "min(uppslag, key=uppslag.get) ger nyckeln med lägst värde."
@@ -117,7 +117,7 @@ uppgift: "Skriv ut namnen på de två varorna med högst omsättning, en per rad
 krav: ["anropa:open"]
 start: |
   import csv
-ratta: {"utdata": "kaffe\nte"}
+ratta: {"utdata": "kaffe\nte", fall: [{byt: {"bulle,4,15": "bulle,40,15"}, utdata: "bulle\nkaffe"}]}
 ledtradar:
   - "Sortera varorna efter omsättning, störst först, och ta de två första."
   - "sorted(...)[:2] ger de två första i den sorterade listan."

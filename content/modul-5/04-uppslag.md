@@ -47,7 +47,7 @@ uppgift: "Skapa ett uppslag `bil` med nycklarna `marke` (värdet `Volvo`) och `a
 krav: ["uppslag"]
 start: |
   # skriv din kod här
-ratta: {utdata: "Volvo"}
+ratta: {utdata: "Volvo", variabler: {bil: {marke: "Volvo", ar: 2020}}}
 ledtradar:
   - Klammerparenteser, med nyckel och värde skilda av kolon och posterna av komma.
   - "Nycklarna är texter, och värdet 2020 är ett tal."

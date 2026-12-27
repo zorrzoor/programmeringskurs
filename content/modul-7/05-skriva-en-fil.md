@@ -65,7 +65,7 @@ id: m7-skriv-rapport
 uppgift: "Räkna ut antal sålda enheter per vara från `forsaljning.csv` och skriv resultatet till en ny fil `rapport.txt`, en vara per rad på formen `kaffe: 4`, i den ordning varorna först förekommer."
 start: |
   import csv
-ratta: {fil: rapport.txt, innehall: "kaffe: 4\nte: 3\nbulle: 4"}
+ratta: {fil: rapport.txt, innehall: "kaffe: 4\nte: 3\nbulle: 4", fall: [{andra_tal: true, innehall: "kaffe: 10\nte: 8\nbulle: 9"}]}
 ledtradar:
   - Räkna först antalet per vara i ett uppslag, och skriv sedan filen.
   - Öppna rapport.txt med "w", och skriv en rad för varje vara med fil.write.
@@ -88,7 +88,7 @@ id: m7-skriv-csv
 uppgift: "Skriv en ny CSV-fil `omsattning.csv` med rubrikraden `vara,summa` och sedan en rad per vara med omsättningen (antal gånger pris), i den ordning varorna först förekommer."
 start: |
   import csv
-ratta: {fil: omsattning.csv, innehall: "vara,summa\nkaffe,120\nte,75\nbulle,60"}
+ratta: {fil: omsattning.csv, innehall: "vara,summa\nkaffe,120\nte,75\nbulle,60", fall: [{andra_tal: true, innehall: "vara,summa\nkaffe,610\nte,408\nbulle,279"}]}
 ledtradar:
   - Räkna omsättningen per vara först, och skriv sedan filen.
   - Skriv rubrikraden som en egen rad före loopen. Kom ihåg radbyte.

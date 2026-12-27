@@ -123,7 +123,7 @@ start: |
   import re
 
   # skriv din funktion här
-ratta: {"funktion": "hitta_epost", "tester": [{"in": ["Mejla anna@test.se eller bo@firma.com"], "ut": ["anna@test.se", "bo@firma.com"]}, {"in": ["ingen adress"], "ut": []}]}
+ratta: {"funktion": "hitta_epost", "tester": [{"in": ["Mejla anna@test.se eller bo@firma.com"], "ut": ["anna@test.se", "bo@firma.com"]}, {"in": ["ingen adress"], "ut": []}, {"in": ["anna@test se"], "ut": []}]}
 ledtradar:
   - "Använd findall, så får du alla träffar i en lista."
   - "Mönstret är \\w+ @ \\w+ \\. \\w+, utan mellanslag."

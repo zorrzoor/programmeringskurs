@@ -12,10 +12,10 @@ Modulens sammanfattning: uppgifter som blandar listor, uppslag, loopar och val. 
 ```ovning
 id: m5-blandat-storst
 uppgift: "Skriv ut det största talet i listan `tal`, utan att använda funktionen `max`. Gå igenom listan och håll koll på det största hittills."
-krav: ["inte-anropa:max"]
+krav: ["loop", "inte-anropa:max"]
 start: |
   tal = [4, 17, 9, 12]
-ratta: {utdata: "17", fall: [{varden: {"tal": [9, 35, 19, 25]}, utdata: "35"}]}
+ratta: {utdata: "17", fall: [{varden: {"tal": [9, 35, 19, 25]}, utdata: "35"}, {varden: {"tal": [21, 3, 8]}, utdata: "21"}, {varden: {"tal": [-5, -9, -2]}, utdata: "-2"}]}
 ledtradar:
   - Skapa en variabel för det största hittills, och starta den på det första elementet.
   - Jämför varje element med den, och byt ut den om elementet är större.

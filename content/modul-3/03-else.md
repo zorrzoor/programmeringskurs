@@ -45,7 +45,7 @@ id: m3-else-betyg
 uppgift: "Variabeln `betyg` finns redan. Skriv ut `Godkänd` om `betyg` är minst 50, annars `Underkänd`."
 start: |
   betyg = 40
-ratta: {utdata: "Underkänd", fall: [{varden: {betyg: 75}, utdata: "Godkänd"}]}
+ratta: {utdata: "Underkänd", fall: [{varden: {betyg: 75}, utdata: "Godkänd"}, {varden: {"betyg": 50}, utdata: "Godkänd"}]}
 ledtradar:
   - Du behöver både en if och en else.
   - else har inget villkor, bara ett kolon, och raderna under har indrag.

@@ -60,7 +60,7 @@ uppgift: "Variabeln `temp` finns redan. Skriv ut `Lagom` om `temp` är minst 10 
 krav: ["and"]
 start: |
   temp = 15
-ratta: {utdata: "Lagom"}
+ratta: {utdata: "Lagom", fall: [{varden: {"temp": 10}, utdata: "Lagom"}, {varden: {"temp": 20}, utdata: "Lagom"}, {varden: {"temp": 9}, utdata: "Inte lagom"}, {varden: {"temp": 21}, utdata: "Inte lagom"}]}
 ledtradar:
   - Du behöver två jämförelser som båda ska stämma.
   - Bind ihop dem med and i samma if-rad.
@@ -79,7 +79,7 @@ uppgift: "Variabeln `dag` finns redan. Skriv ut `Helg` om `dag` är `lördag` el
 krav: ["or"]
 start: |
   dag = "lördag"
-ratta: {utdata: "Helg"}
+ratta: {utdata: "Helg", fall: [{varden: {"dag": "söndag"}, utdata: "Helg"}, {varden: {"dag": "måndag"}, utdata: "Vardag"}]}
 ledtradar:
   - Du behöver två jämförelser där minst en ska stämma.
   - Bind ihop dem med or.

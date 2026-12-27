@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { andraTal, beskrivFall, jamforFil, jamforUtdata, jamforVariabel, kravMeddelande, normalisera } from "../src/py/rattning.ts";
+import { andraTal, beskrivFall, bytIFiler, jamforFil, jamforUtdata, jamforVariabel, kravMeddelande, normalisera } from "../src/py/rattning.ts";
 
 describe("normalisera", () => {
   test("trailing spaces, line endings and blank lines at the end do not count", () => {
@@ -95,6 +95,12 @@ describe("cases with other numbers in the files (#220)", () => {
       "b.txt": "lön 63167,79 och 2.5",
     });
     expect(andraTal(undefined)).toBeUndefined();
+  });
+
+  test("text in the files can be replaced, so that the order between the values changes (#271)", () => {
+    expect(bytIFiler({ "a.csv": "te,2,25\nte,1,25" }, { "te,1,25": "te,9,25" })).toEqual({ "a.csv": "te,2,25\nte,9,25" });
+    expect(bytIFiler(undefined, { a: "b" })).toBeUndefined();
+    expect(beskrivFall({ byt: { "te,1,25": "te,9,25" } })).toBe("när `te,1,25` i filen är `te,9,25`");
   });
 
   test("the case is described in words", () => {

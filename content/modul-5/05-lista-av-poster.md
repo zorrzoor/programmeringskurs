@@ -58,7 +58,7 @@ start: |
       {"namn": "Bo", "alder": 25},
       {"namn": "Cia", "alder": 41},
   ]
-ratta: {utdata: "Anna\nCia", fall: [{varden: {"personer": [{"namn": "Anna", "alder": 61}, {"namn": "Bo", "alder": 51}, {"namn": "Cia", "alder": 83}]}, utdata: "Anna\nBo\nCia"}]}
+ratta: {utdata: "Anna\nCia", fall: [{varden: {"personer": [{"namn": "Anna", "alder": 61}, {"namn": "Bo", "alder": 51}, {"namn": "Cia", "alder": 83}]}, utdata: "Anna\nBo\nCia"}, {varden: {"personer": [{"namn": "Anna", "alder": 28}, {"namn": "Bo", "alder": 29}, {"namn": "Cia", "alder": 27}]}, utdata: "Bo"}]}
 ledtradar:
   - Gå igenom listan, och kontrollera åldern för varje person.
   - Använd if med p["alder"] > 28 och skriv ut p["namn"].

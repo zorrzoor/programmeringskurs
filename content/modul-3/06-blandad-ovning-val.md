@@ -53,7 +53,7 @@ uppgift: "Be om ett belopp med `int(input())`. Är beloppet minst 1000 får kund
 start: |
   # skriv din kod här
 stdin: ["700"]
-ratta: {utdata: "5", fall: [{stdin: ["1200"], utdata: "10"}, {stdin: ["100"], utdata: "0"}]}
+ratta: {utdata: "5", fall: [{stdin: ["1200"], utdata: "10"}, {stdin: ["100"], utdata: "0"}, {stdin: ["1000"], utdata: "10"}, {stdin: ["500"], utdata: "5"}]}
 ledtradar:
   - Läs in beloppet, och använd en if-kedja.
   - Börja med den största gränsen (1000), sedan 500, och else för resten.

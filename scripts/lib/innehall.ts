@@ -40,55 +40,64 @@ function stdinOf(o: Record<string, unknown>, file: string, line: number, what: s
   return o.stdin as string[];
 }
 
-/** ratta.fall (#204): a list of cases, each with `varden` and/or `stdin`, and `utdata`. */
-function fallOf(raw: unknown, file: string, line: number): Fall[] {
-  const fel = 'ovning: ratta.fall ska vara en lista med fall, var och ett med "utdata" och "varden" (variabler att byta), "stdin" och/eller "andra_tal: true" (andra tal i filerna)';
+/** ratta.fall (#204): a list of cases, each with what differs and the expected `utdata` (or `innehall`, for a file). */
+function fallOf(raw: unknown, file: string, line: number, vantat: "utdata" | "innehall"): Fall[] {
+  const fel = `ovning: ratta.fall ska vara en lista med fall, var och ett med "${vantat}" och "varden" (variabler att byta), "stdin", "andra_tal: true" (andra tal i filerna) och/eller "byt" (text i filerna)`;
   if (!Array.isArray(raw) || raw.length === 0) throw new ContentError(file, line, fel);
   return raw.map((f) => {
     if (f === null || typeof f !== "object" || Array.isArray(f)) throw new ContentError(file, line, fel);
     const o = f as Record<string, unknown>;
-    if (typeof o.utdata !== "string" || (o.varden === undefined && o.stdin === undefined && o.andra_tal !== true)) throw new ContentError(file, line, fel);
+    if (typeof o[vantat] !== "string" || (o.varden === undefined && o.stdin === undefined && o.andra_tal !== true && o.byt === undefined)) throw new ContentError(file, line, fel);
     if (o.varden !== undefined && (o.varden === null || typeof o.varden !== "object" || Array.isArray(o.varden) || Object.keys(o.varden).length === 0)) {
       throw new ContentError(file, line, "ovning: ratta.fall.varden ska vara en post, t.ex. {betyg: 75}");
     }
     if (o.stdin !== undefined && !(Array.isArray(o.stdin) && o.stdin.every((s) => typeof s === "string" || typeof s === "number"))) {
       throw new ContentError(file, line, 'ovning: ratta.fall.stdin ska vara en lista med svar, t.ex. ["8"]');
     }
+    if (o.byt !== undefined && (o.byt === null || typeof o.byt !== "object" || Array.isArray(o.byt) || Object.keys(o.byt).length === 0 || !Object.values(o.byt).every((v) => typeof v === "string"))) {
+      throw new ContentError(file, line, 'ovning: ratta.fall.byt ska vara en post med text, t.ex. {"te,2,25": "te,5,25"}');
+    }
     return {
-      utdata: o.utdata,
+      utdata: o[vantat] as string,
       ...(o.varden !== undefined ? { varden: o.varden as Record<string, unknown> } : {}),
       ...(o.stdin !== undefined ? { stdin: (o.stdin as unknown[]).map(String) } : {}),
       ...(o.andra_tal === true ? { andraTal: true } : {}),
+      ...(o.byt !== undefined ? { byt: o.byt as Record<string, string> } : {}),
     };
   });
+}
+
+function variablerOf(v: unknown, file: string, line: number): Record<string, unknown> {
+  if (v === null || typeof v !== "object" || Array.isArray(v) || Object.keys(v).length === 0) throw new ContentError(file, line, 'ovning: ratta.variabler ska vara en post med minst en variabel');
+  return v as Record<string, unknown>;
 }
 
 function rattaOf(raw: unknown, file: string, line: number): Ratta {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError(file, line, 'ovning: "ratta" ska vara en post');
   const r = raw as Record<string, unknown>;
   const kinds = ["utdata", "variabler", "funktion", "fil"].filter((k) => r[k] !== undefined);
-  if (kinds.length !== 1) throw new ContentError(file, line, 'ovning: "ratta" ska ha exakt en av utdata, variabler, funktion, fil');
+  const badeOch = kinds.join() === "utdata,variabler"; // output, and what the variables hold afterwards (#271)
+  if (kinds.length !== 1 && !badeOch) throw new ContentError(file, line, 'ovning: "ratta" ska ha exakt en av utdata, variabler, funktion, fil (eller utdata och variabler tillsammans)');
   if (kinds[0] === "utdata") {
     if (typeof r.utdata !== "string") throw new ContentError(file, line, 'ovning: ratta.utdata ska vara text (skriv t.ex. "26000")');
     if (r.ordning !== undefined && r.ordning !== "fri") throw new ContentError(file, line, 'ovning: ratta.ordning kan bara vara "fri" (raderna får komma i vilken ordning som helst)');
-    const fall = r.fall === undefined ? undefined : fallOf(r.fall, file, line);
+    const fall = r.fall === undefined ? undefined : fallOf(r.fall, file, line, "utdata");
     return {
       typ: "utdata",
       forvantat: r.utdata,
       ignoreraVersaler: r.ignorera_versaler === true,
       ...(r.ordning === "fri" ? { friOrdning: true } : {}),
       ...(fall ? { fall } : {}),
+      ...(badeOch ? { variabler: variablerOf(r.variabler, file, line) } : {}),
     };
   }
   if (kinds[0] === "fil") {
     if (typeof r.fil !== "string" || !FILNAMN_RE.test(r.fil)) throw new ContentError(file, line, "ovning: ratta.fil ska vara ett filnamn utan katalog, t.ex. resultat.csv");
     if (typeof r.innehall !== "string") throw new ContentError(file, line, 'ovning: ratta.fil kräver "innehall" (text, skriv med | för flera rader)');
-    return { typ: "fil", namn: r.fil, forvantat: r.innehall };
+    return { typ: "fil", namn: r.fil, forvantat: r.innehall, ...(r.fall === undefined ? {} : { fall: fallOf(r.fall, file, line, "innehall") }) };
   }
   if (kinds[0] === "variabler") {
-    const v = r.variabler;
-    if (v === null || typeof v !== "object" || Array.isArray(v) || Object.keys(v).length === 0) throw new ContentError(file, line, 'ovning: ratta.variabler ska vara en post med minst en variabel');
-    return { typ: "variabler", forvantat: v as Record<string, unknown> };
+    return { typ: "variabler", forvantat: variablerOf(r.variabler, file, line) };
   }
   if (typeof r.funktion !== "string" || !/^[^\W\d]\w*$/u.test(r.funktion)) throw new ContentError(file, line, "ovning: ratta.funktion ska vara ett funktionsnamn");
   const tester = r.tester;
@@ -250,6 +259,15 @@ export function parseLektion(text: string, file: string, modul: number, nr: numb
   }
   if (Object.keys(filer).length > 0) {
     for (const b of lektion.block) if (b.typ === "exempel" || b.typ === "forutsag" || b.typ === "ovning") b.filer = filer;
+  }
+  // A replacement that no longer matches the file would silently test the same values again.
+  for (const b of lektion.block) {
+    if (b.typ !== "ovning" || !("fall" in b.ratta)) continue;
+    for (const f of b.ratta.fall ?? []) {
+      for (const text of Object.keys(f.byt ?? {})) {
+        if (!Object.values(filer).some((innehall) => innehall.includes(text))) throw new ContentError(file, end + 2, `${b.id}: ratta.fall.byt: "${text}" finns inte i lektionens filer`);
+      }
+    }
   }
   lektion.minuter = typeof meta.tid === "number" ? meta.tid : uppskattaMinuter(lektion.block);
   if (!lektion.block.some((b) => b.typ !== "text")) throw new ContentError(file, end + 2, "lektionen har inget exempel, ingen förutsägelse och ingen övning");

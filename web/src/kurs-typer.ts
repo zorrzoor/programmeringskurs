@@ -6,20 +6,24 @@ export type Ratta =
   /**
    * `friOrdning`: the lines may come in any order (e.g. SQL without ORDER BY, #203). `fall` (#204): more cases, each run
    * anew with other values for variables of the start code (`varden`) and/or other answers to input() (`stdin`), and its
-   * own expected output. A program that only prints the answer fails them.
+   * own expected output. A program that only prints the answer fails them. `variabler` (#271): what the program must have
+   * left in its variables too.
    */
-  | { typ: "utdata"; forvantat: string; ignoreraVersaler: boolean; friOrdning?: boolean; fall?: Fall[] }
+  | { typ: "utdata"; forvantat: string; ignoreraVersaler: boolean; friOrdning?: boolean; fall?: Fall[]; variabler?: Record<string, unknown> }
   | { typ: "variabler"; forvantat: Record<string, unknown> }
   | { typ: "funktion"; namn: string; tester: { indata: unknown[]; svar: unknown }[] }
   /** A file the program must have written: its content is compared line by line like output. */
-  | { typ: "fil"; namn: string; forvantat: string };
+  | { typ: "fil"; namn: string; forvantat: string; fall?: Fall[] };
 
-/** One more case of an output exercise (#204). */
+/** One more case of an exercise rated on its output or on a file it writes (#204, #271). */
 export interface Fall {
   varden?: Record<string, unknown>;
   stdin?: string[];
   /** Every whole number in the lesson's files becomes 2n + 1 (#220): other values, the same order between them. */
   andraTal?: boolean;
+  /** Text in the lesson's files to replace (#271), for values whose order must change: {"bulle,4,15": "bulle,12,15"}. */
+  byt?: Record<string, string>;
+  /** The expected output, or the expected content of the file. */
   utdata: string;
 }
 

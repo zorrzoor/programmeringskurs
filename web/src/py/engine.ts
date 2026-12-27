@@ -1,9 +1,9 @@
 // Runs learner code in Pyodide and checks exercises. Pyodide itself is passed in (a worker in the browser, the npm
 // package in Node tests), so everything here is the same in both places.
-import type { Filer, Ratta } from "../kurs-typer.ts";
+import type { Fall, Filer, Ratta } from "../kurs-typer.ts";
 import { forklaraFel, type PyFel } from "./felmeddelanden.ts";
 import { PYTHON_KOD } from "./python-kod.ts";
-import { andraTal, beskrivFall, jamforFil, jamforUtdata, jamforVariabel, kravMeddelande, normalisera } from "./rattning.ts";
+import { andraTal, beskrivFall, bytIFiler, jamforFil, jamforUtdata, jamforVariabel, kravMeddelande, normalisera } from "./rattning.ts";
 
 /** The part of Pyodide that the engine uses (so a test can pass a fake). */
 export interface PyodideLite {
@@ -92,6 +92,20 @@ export class PyEngine {
     return JSON.parse(this.fn("_stega")(kod, cb, alt.grans ?? 20000, alt.maxSteg ?? 500)) as StegResultat;
   }
 
+  private granskaVariabler(vantade: Record<string, unknown>): string[] {
+    return Object.entries(vantade).flatMap(([namn, forvantat]) => {
+      const svar = JSON.parse(this.fn("_variabel")(namn, JSON.stringify(forvantat))) as { finns: boolean; lika: boolean; faktisk: string };
+      return jamforVariabel(namn, svar, forvantat);
+    });
+  }
+
+  /** Runs the program again with the values of one case. */
+  private korFall(kod: string, fall: Fall, alt: KorAlternativ): KorResultat {
+    const kodFall = fall.varden ? this.fn("_satt_varden")(kod, JSON.stringify(fall.varden)) : kod;
+    const filer = fall.andraTal ? andraTal(alt.filer) : alt.filer;
+    return this.run(kodFall, { stdin: fall.stdin ?? alt.stdin, filer: fall.byt ? bytIFiler(filer, fall.byt) : filer, grans: alt.grans });
+  }
+
   /** Runs the code and rates it against the exercise's rule. */
   kontrollera(kod: string, ratta: Ratta, alt: KorAlternativ = {}): Kontroll {
     const k = this.run(kod, alt);
@@ -99,10 +113,10 @@ export class PyEngine {
     let meddelanden: string[] = [];
     if (ratta.typ === "utdata") {
       meddelanden = jamforUtdata(k.utdata, ratta.forvantat, ratta.ignoreraVersaler, ratta.friOrdning);
+      if (meddelanden.length === 0 && ratta.variabler) meddelanden = this.granskaVariabler(ratta.variabler);
       // #204: the other cases run only when the first is right; the first case that fails is explained.
       for (const fall of meddelanden.length === 0 ? (ratta.fall ?? []) : []) {
-        const kodFall = fall.varden ? (this.fn("_satt_varden")(kod, JSON.stringify(fall.varden)) as string) : kod;
-        const r = this.run(kodFall, { stdin: fall.stdin ?? alt.stdin, filer: fall.andraTal ? andraTal(alt.filer) : alt.filer, grans: alt.grans });
+        const r = this.korFall(kod, fall, alt);
         const nar = beskrivFall(fall);
         if (r.fel) {
           const f = forklaraFel(r.fel);
@@ -118,13 +132,18 @@ export class PyEngine {
         }
       }
     } else if (ratta.typ === "fil") {
-      const svar = JSON.parse(this.fn("_las_fil")(ratta.namn)) as { finns: boolean; text: string; annanKodning?: boolean };
-      meddelanden = jamforFil(ratta.namn, svar, ratta.forvantat);
-    } else if (ratta.typ === "variabler") {
-      for (const [namn, forvantat] of Object.entries(ratta.forvantat)) {
-        const svar = JSON.parse(this.fn("_variabel")(namn, JSON.stringify(forvantat))) as { finns: boolean; lika: boolean; faktisk: string };
-        meddelanden.push(...jamforVariabel(namn, svar, forvantat));
+      const granska = (forvantat: string) => jamforFil(ratta.namn, JSON.parse(this.fn("_las_fil")(ratta.namn)) as { finns: boolean; text: string; annanKodning?: boolean }, forvantat);
+      meddelanden = granska(ratta.forvantat);
+      for (const fall of meddelanden.length === 0 ? (ratta.fall ?? []) : []) {
+        const r = this.korFall(kod, fall, alt);
+        const f = r.fel ? forklaraFel(r.fel) : null;
+        const fel = f ? [`Programmet stoppas av ett fel. ${f.rubrik}: ${f.forklaring}`] : granska(fall.utdata);
+        if (fel.length === 0) continue;
+        meddelanden = [`Rätt för värdena i uppgiften, men programmet ska fungera för andra värden också. Det här blev fel ${beskrivFall(fall)}:`, ...fel];
+        break;
       }
+    } else if (ratta.typ === "variabler") {
+      meddelanden = this.granskaVariabler(ratta.forvantat);
     } else {
       for (const t of ratta.tester) {
         const svar = JSON.parse(this.fn("_funktion")(ratta.namn, JSON.stringify(t.indata), JSON.stringify(t.svar))) as {

@@ -106,7 +106,7 @@ start: |
       {"namn": "Dan", "stad": "Malmö"},
       {"namn": "Eva", "stad": "Umeå"},
   ]
-ratta: {"utdata": "Malmö", fall: [{varden: {"personer": [{"namn": "Annaa", "stad": "Lunda"}, {"namn": "Boa", "stad": "Umeåa"}, {"namn": "Ciaa", "stad": "Lunda"}, {"namn": "Dana", "stad": "Malmöa"}, {"namn": "Evaa", "stad": "Umeåa"}]}, utdata: "Malmöa"}]}
+ratta: {"utdata": "Malmö", fall: [{varden: {"personer": [{"namn": "Annaa", "stad": "Lunda"}, {"namn": "Boa", "stad": "Umeåa"}, {"namn": "Ciaa", "stad": "Lunda"}, {"namn": "Dana", "stad": "Malmöa"}, {"namn": "Evaa", "stad": "Umeåa"}]}, utdata: "Malmöa"}, {varden: {"personer": [{"namn": "Anna", "stad": "Lund"}, {"namn": "Bo", "stad": "Malmö"}, {"namn": "Cia", "stad": "Göteborg"}, {"namn": "Dan", "stad": "Lund"}, {"namn": "Eva", "stad": "Malmö"}, {"namn": "Finn", "stad": "Lund"}, {"namn": "Gun", "stad": "Göteborg"}, {"namn": "Hugo", "stad": "Malmö"}]}, utdata: "Göteborg"}]}
 ledtradar:
   - "Gruppera först, och leta sedan upp gruppen med kortast lista."
   - "len(grupper[stad]) är antalet personer i staden. Håll reda på den minsta hittills."
