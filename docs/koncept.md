@@ -318,8 +318,9 @@ så deltagarens kod lämnar aldrig webbläsaren. Servern ser bara namn och frams
 ### 9.3 Stegvisaren
 
 Bygger på `sys.settrace` i workern: för varje rad som körs sparas radnummer, variabler (kopior) och utdata hittills.
-Sidan spelar sedan upp spåret. Gränser på antal steg och storlek skyddar mot långa loopar ("det här programmet har fler
-än 500 steg, visa de första"). Samma idé som Python Tutor, men egen och på svenska.
+En sats som är skriven över flera rader är ett enda steg, på sin första rad, så pilen går bara bakåt i loopar och när en
+funktion anropas. Sidan spelar sedan upp spåret. Gränser på antal steg och storlek skyddar mot långa loopar ("det här
+programmet har fler än 500 steg, visa de första"). Samma idé som Python Tutor, men egen och på svenska.
 
 ### 9.4 Rättning
 

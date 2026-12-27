@@ -140,3 +140,27 @@ describe("examples", () => {
     }
   });
 });
+
+// #274: the learner is taught that code runs from the top down, so in the step-by-step view the arrow may only go backwards
+// to the head of a loop (or into and out of a function).
+test("stepping through the course's code only goes backwards in loops", () => {
+  const bakat: string[] = [];
+  let antal = 0;
+  const kolla = (id: string, kod: string, filer?: Record<string, string>, stdin?: string[]) => {
+    const { steg } = e.stega(kod, { filer, stdin });
+    antal++;
+    const rader = kod.split("\n");
+    steg.forEach((s, i) => {
+      const f = steg[i - 1];
+      if (!f?.rad || !s.rad || s.rad >= f.rad || s.funktion !== f.funktion) return;
+      if (!/^\s*(for|while)\b/.test(rader[s.rad - 1] ?? "")) bakat.push(`${id}: ${f.rad} -> ${s.rad}`);
+    });
+  };
+  for (const l of alla())
+    for (const b of l.block) {
+      if (b.typ === "ovning") kolla(b.id, b.facit, b.filer, b.stdin);
+      else if (b.typ === "exempel") kolla(l.id, b.kod, b.filer);
+    }
+  expect(antal).toBeGreaterThan(200);
+  expect(bakat).toEqual([]);
+});
