@@ -167,6 +167,11 @@ function forutsag(b: Extract<Block, { typ: "forutsag" }>, ctx: Kontext, nr?: num
 
   const valt = () => radios.findIndex((r) => r.checked);
   const ratt = () => (b.alternativ.length > 0 ? valt() === b.ratt : normalisera(svarsfalt.value.trim(), true).join("\n") === normalisera(b.svar.trim(), true).join("\n"));
+  // Guess first, then run (docs/koncept.md, principle 7): the buttons that run the code come with the first answer (#275).
+  const korning = h("div", {});
+  const visaKorning = () => {
+    if (b.kor && !korning.hasChildNodes()) korning.append(h("div", { class: "knappar" }, k.korKnapp, k.stoppKnapp, k.stegKnapp), k.stegYta, ut.rot);
+  };
   const markeraKlar = (spara: boolean) => {
     visaKlar(klarMarke);
     if (b.forklaring) (forklaring as HTMLElement).hidden = false;
@@ -178,6 +183,8 @@ function forutsag(b: Extract<Block, { typ: "forutsag" }>, ctx: Kontext, nr?: num
   const svara = h("button", { type: "button" }, "Svara");
   svara.addEventListener("click", () => {
     if (b.alternativ.length > 0 && valt() < 0) return void (feedback.textContent = "Välj ett av alternativen först.");
+    if (b.alternativ.length === 0 && !svarsfalt.value.trim() && !ratt()) return void (feedback.textContent = "Skriv din gissning först.");
+    visaKorning();
     if (ratt()) {
       feedback.className = "meddelande ok";
       feedback.textContent = b.kor ? "Rätt! Du kan köra koden nedan och se att det stämmer." : "Rätt!";
@@ -202,9 +209,12 @@ function forutsag(b: Extract<Block, { typ: "forutsag" }>, ctx: Kontext, nr?: num
     h("div", { class: "knappar" }, svara),
     feedback,
     forklaring,
-    ...(b.kor ? [h("div", { class: "knappar" }, k.korKnapp, k.stoppKnapp, k.stegKnapp), k.stegYta, ut.rot] : []),
+    korning,
   );
-  if (ctx.sparad(b.id)?.klar) markeraKlar(false);
+  if (ctx.sparad(b.id)?.klar) {
+    visaKorning();
+    markeraKlar(false);
+  }
   return rot;
 }
 

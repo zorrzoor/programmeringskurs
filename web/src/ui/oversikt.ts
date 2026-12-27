@@ -26,7 +26,7 @@ export function visaOversikt(rot: HTMLElement, namn: string, senast: string | nu
         {},
         h("li", {}, h("strong", {}, "Prova."), " Ett exempel som du kör och ändrar."),
         h("li", {}, h("strong", {}, "Läs."), " Några korta stycken som förklarar vad som hände."),
-        h("li", {}, h("strong", {}, "Test."), " Du svarar på en fråga om vad som händer ", h("em", {}, "innan"), " du kör. Det är ett bra sätt att lära sig."),
+        h("li", {}, h("strong", {}, "Test."), " Du svarar på en fråga om vad som händer ", h("em", {}, "innan"), " du kör. När du har svarat kan du köra koden och se. Det är ett bra sätt att lära sig."),
         h("li", {}, h("strong", {}, "Övning."), " Små uppgifter där du skriver koden."),
       ),
       h("p", {}, "Det finns inga poäng, ingen tid och ingen som tittar. Du kan gå tillbaka och göra om vad du vill. Din kod och dina framsteg sparas under ditt namn, så om du öppnar kursen på en annan dator väljer du ditt namn och fortsätter där du var."),
