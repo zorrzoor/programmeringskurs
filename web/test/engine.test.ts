@@ -28,7 +28,7 @@ describe("run", () => {
   test("an error carries type, message and row", () => {
     const r = e.run("x = 1\nprint(x)\nprint(y)");
     expect(r.utdata).toBe("1\n");
-    expect(r.fel).toEqual({ typ: "NameError", meddelande: "name 'y' is not defined", rad: 3 });
+    expect(r.fel).toEqual({ typ: "NameError", meddelande: "name 'y' is not defined", rad: 3, kod: "print(y)" });
   });
 
   test("a syntax error has its row", () => {
@@ -249,7 +249,7 @@ describe("the explanation of a real error", () => {
     ["= in print", 'print(namn = "Anna")', "Ett = där det ska vara ==, eller ett namn som inte finns", /==/],
     ["list + number", "print([1] + 1)", "En lista går bara att sätta ihop med en annan lista", /append/],
     ["number + list", "print(1 + [1])", "En lista går bara att sätta ihop med en annan lista", /append/],
-    ["text + list", 'print("a" + [1])', "En lista går bara att sätta ihop med en annan lista", /append/],
+    ["text + list", 'print("a" + [1])', "En text och en lista går inte att sätta ihop med +", /join/],
     ["text + number", 'print("a" + 1)', "Text och tal går inte att sätta ihop med +", /str\(/],
     ["number + text", 'print(1.5 + "a")', "Text och tal går inte att sätta ihop med +", /str\(/],
     ["outer variable changed", "n = 0\ndef oka():\n    n = n + 1\noka()", "Variabeln har inget värde än inne i funktionen", /`n`/],
@@ -313,7 +313,8 @@ describe("Menade du …? (#266)", () => {
   test("a function called by the rating gets a suggestion too", () => {
     const k = e.kontrollera("def dubbla(tal):\n    return tall * 2", { typ: "funktion", namn: "dubbla", tester: [{ indata: [2], svar: 4 }] });
     expect(k.ok).toBe(false);
-    expect(k.meddelanden[0]).not.toContain("Menade du"); // tal has three letters: too short to be sure
+    expect(k.meddelanden[0]).toContain("Menade du `tal`?");
+    expect(k.meddelanden[0]).toContain("NameError: name 'tall' is not defined"); // the original is kept here too
     const l = e.kontrollera("def dubbla(antal):\n    return antl * 2", { typ: "funktion", namn: "dubbla", tester: [{ indata: [2], svar: 4 }] });
     expect(l.meddelanden[0]).toContain("Menade du `antal`?");
   });

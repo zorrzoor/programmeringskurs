@@ -89,10 +89,16 @@ def _forslag(namn, egna):
     nara = []
     for n in egna | inbyggda:
         b = n.lower()
-        kort = min(len(a), len(b)) < 4 and not (n in inbyggda and max(len(a), len(b)) >= 4)
+        kort = min(len(a), len(b)) < 3 or max(len(a), len(b)) < 4
         if _delar(a) == _delar(b) and (_omkastad(a, b) and len(a) >= 3 if kort else _ett_fel_ifran(a, b)):
             nara.append(n)
     return nara[0] if len(nara) == 1 else None
+
+def _nara(namn, finns):
+    # The same for something after a dot or in an import, where all the names are known.
+    finns = [n for n in finns if not n.startswith("_")]
+    lika = [n for n in finns if n.lower() == namn.lower()] or [n for n in finns if min(len(n), len(namn)) >= 3 and _ett_fel_ifran(namn, n)]
+    return lika[0] if len(lika) == 1 else None
 
 def _fel(e):
     rad = None
@@ -109,10 +115,18 @@ def _fel(e):
                 ram = tb.tb_frame
             tb = tb.tb_next
     fel = {"typ": type(e).__name__, "meddelande": meddelande, "rad": rad}
+    rader = _kod.split("\\n")
+    if rad and rad <= len(rader) and rader[rad - 1].strip():
+        fel["kod"] = rader[rad - 1].strip()
+    forslag = None
     if type(e) is NameError and e.name and ram is not None:
         forslag = _forslag(e.name, {*ram.f_globals, *ram.f_locals})
-        if forslag:
-            fel["forslag"] = forslag
+    elif type(e) is AttributeError and e.name and e.obj is not None:
+        forslag = _nara(e.name, dir(e.obj))
+    elif type(e) is ImportError and e.name in sys.modules and getattr(e, "name_from", None):
+        forslag = _nara(e.name_from, dir(sys.modules[e.name]))
+    if forslag:
+        fel["forslag"] = forslag
     return fel
 
 _ns = {}
