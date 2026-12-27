@@ -2,7 +2,7 @@
 // streamed to a callback, describes an error as plain data, and answers the three kinds of checks. Comparing and
 // the Swedish wording are done in TypeScript (rattning.ts, felmeddelanden.ts), so that they can be tested without it.
 export const PYTHON_KOD = `
-import sys, json, math, builtins, os, re, shutil, warnings
+import sys, io, json, math, builtins, os, re, shutil, warnings
 
 _ARBETE = "/tmp/kurs"
 
@@ -283,9 +283,18 @@ class _ForMangaSteg(BaseException):
     pass
 
 def _visa(v):
-    if callable(v) and hasattr(v, "__name__") and not isinstance(v, type):
+    # Things without a value of their own are shown by what they are, not with Python's paths and addresses (#274).
+    if isinstance(v, type(sys)):
+        return "<modul " + v.__name__ + ">"
+    if isinstance(v, io.TextIOWrapper):
+        return f"<fil {v.name}{', stängd' if v.closed else ''}>"
+    if isinstance(v, type):
+        return "<typen " + v.__name__ + ">"
+    if callable(v) and hasattr(v, "__name__"):
         return "<funktion " + v.__name__ + ">"
     r = repr(v)
+    if re.fullmatch(r"<\\S+ object at 0x[0-9a-f]+>", r):
+        return "<databas>" if type(v).__name__ == "Connection" else "<" + type(v).__name__ + ">"
     return r if len(r) <= 60 else r[:57] + "..."
 
 def _snap(frame):
@@ -295,6 +304,30 @@ def _snap(frame):
             continue
         ut.append([namn, _visa(v)])
     return ut
+
+def _satser(kod):
+    # The rows that belong to a statement (or to the head of a loop, an if ...) written over several rows, each with the
+    # statement's first row; and the first rows of the with statements (#274).
+    import ast
+    start, med = {}, set()
+    for n in ast.walk(ast.parse(kod)):
+        if isinstance(n, (ast.With, ast.AsyncWith)):
+            delar = [n.items[-1].optional_vars or n.items[-1].context_expr]
+            med.add(n.lineno)
+        elif isinstance(n, (ast.If, ast.While)):
+            delar = [n.test]
+        elif isinstance(n, (ast.For, ast.AsyncFor)):
+            delar = [n.iter]
+        elif isinstance(n, ast.ExceptHandler):
+            delar = [n.type] if n.type else []
+        elif isinstance(n, ast.stmt) and not hasattr(n, "body") and not isinstance(n, ast.Match):
+            delar = [n]
+        else:
+            continue
+        slut = max((d.end_lineno for d in delar), default=n.lineno)
+        if slut > n.lineno and not (hasattr(n, "body") and n.body[0].lineno <= slut):
+            start.update({r: n.lineno for r in range(n.lineno, slut + 1)})
+    return start, med
 
 def _stega(kod, cb, limit, maxsteg):
     global _ns, _kod
@@ -307,20 +340,40 @@ def _stega(kod, cb, limit, maxsteg):
     avbruten = False
     fel = None
 
+    borjar = {}  # where in the compiled code each statement begins
+
     def spar(frame, event, arg):
-        nonlocal avbruten
-        if frame.f_code.co_filename != "<kod>":
+        # Called for every function call: returns what follows that call row by row.
+        namn = frame.f_code.co_name
+        # A lambda or a generator expression is a part of the statement it is written in.
+        if frame.f_code.co_filename != "<kod>" or (namn.startswith("<") and namn != "<module>"):
             return None
-        if event == "line":
+        forra = None
+
+        def rad(frame, event, arg):
+            nonlocal avbruten, forra
+            if event != "line":
+                return rad
+            # Python reports every row of a statement written over several rows, and then its first row again. That is one
+            # step here (#274), unless the statement really starts again (a loop).
+            sats = start.get(frame.f_lineno)
+            r = sats or frame.f_lineno
+            borjan = borjar.setdefault((frame.f_code, r), frame.f_lasti) == frame.f_lasti
+            # A with statement is reported once more when its block is done and the file is closed.
+            if not borjan and (r in med or (sats and sats == forra)):
+                return rad
+            forra = sats
             if len(steg) >= maxsteg:
                 avbruten = True  # said here too: a bare "except:" catches even this, and the tracing has then ended
                 raise _ForMangaSteg()
-            namn = frame.f_code.co_name
-            steg.append({"rad": frame.f_lineno, "variabler": _snap(frame), "utdata": ut.text, "funktion": None if namn == "<module>" else namn})
-        return spar
+            steg.append({"rad": r, "variabler": _snap(frame), "utdata": ut.text, "funktion": None if namn == "<module>" else namn})
+            return rad
+
+        return rad
 
     try:
         program, _ = _kompilera(kod)
+        start, med = _satser(kod)
         sys.settrace(spar)
         exec(program, _ns)
     except _ForMangaSteg:

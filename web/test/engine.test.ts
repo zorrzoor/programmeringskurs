@@ -112,6 +112,40 @@ describe("stega", () => {
     expect(r.avbruten).toBe(true);
     expect(r.steg).toHaveLength(51);
   });
+  // #274: a statement written over several rows is one step, on its first row, and the arrow never goes backwards
+  // except in a loop.
+  test.each([
+    ["a list", "x = [\n    1,\n    2,\n]\ny = 2", [1, 5]],
+    ["a list comprehension", "x = [\n    a\n    for a in [1, 2]\n]", [1]],
+    ["a generator expression", "x = sum(\n    a\n    for a in [1, 2]\n)", [1]],
+    ["a lambda", "x = sorted([2, 1], key=lambda a: a)\ny = 1", [1, 2]],
+    ["calls to the learner's function", "def f(a):\n    return a\nx = [\n    f(1),\n    f(2),\n]", [1, 3, 2, 2]],
+    ["the condition of a loop", "i = 0\nwhile (\n    i < 2\n    and i < 5\n):\n    i += 1", [1, 2, 6, 2, 6, 2]],
+    ["the condition of an if", "i = 1\nif (i\n    and i):\n    i = 2", [1, 2, 4]],
+    ["the head of a for", "for i in [\n    1,\n    2,\n]:\n    print(i)", [1, 5, 1, 5, 1]],
+    ["try and except", "try:\n    int(\n        'a'\n    )\nexcept (\n    ValueError\n):\n    x = 1", [1, 2, 5, 8]],
+    ["with: closing the file is no step", 'with open("a", "w") as f:\n    f.write("a")\nx = 1', [1, 2, 3]],
+    ["with in a loop", 'for i in range(2):\n    with open("a", "w") as f:\n        f.write("a")', [1, 2, 3, 1, 2, 3, 1]],
+    ["a loop on one row", "for i in range(2): print(i)", [1, 1, 1]],
+  ])("one step per statement: %s", (_namn, kod, rader) => {
+    const r = e.stega(kod);
+    expect(r.fel).toBeNull();
+    expect(r.steg.slice(0, -1).map((s) => s.rad)).toEqual(rader);
+  });
+  test("an endless loop around a statement over several rows is still cut off (#274)", () => {
+    const r = e.stega("while True:\n    print(\n        1,\n    )", { maxSteg: 6 });
+    expect(r.avbruten).toBe(true);
+    expect(r.steg.map((s) => s.rad)).toEqual([1, 2, 1, 2, 1, 2, null]);
+  });
+  test("modules, files and the database are shown by what they are (#274)", () => {
+    const r = e.stega('import csv, sqlite3\nfrom datetime import date\nfrom math import sqrt\ndb = sqlite3.connect(":memory:")\nwith open("a.txt", "w") as ut:\n    skrivare = csv.DictWriter(ut, ["a"])\nx = "<b object at 0x1>"');
+    expect(Object.fromEntries(r.steg.at(-2)?.variabler ?? []).ut).toBe("<fil a.txt, stängd>");
+    expect(Object.fromEntries(r.steg.at(-3)?.variabler ?? []).ut).toBe("<fil a.txt>");
+    expect(Object.fromEntries(r.steg.at(-1)?.variabler ?? [])).toEqual({
+      csv: "<modul csv>", sqlite3: "<modul sqlite3>", date: "<typen date>", sqrt: "<funktion sqrt>", db: "<databas>",
+      ut: "<fil a.txt, stängd>", skrivare: "<DictWriter>", x: "'<b object at 0x1>'",
+    });
+  });
   test("long values are shortened; input() works; tracing is switched off afterwards", () => {
     expect(e.stega("lista = list(range(100))\nx = 1").steg.at(-1)?.variabler[0]?.[1]).toMatch(/\.\.\.$/);
     expect(e.stega("n = input()\nprint(n)", { stdin: ["Anna"] }).steg.at(-1)?.utdata).toBe("Anna\n");
