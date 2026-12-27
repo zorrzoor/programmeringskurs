@@ -44,7 +44,7 @@ describe("forklaraFel", () => {
     const r = forklaraFel(fel("OverflowError", "result too large"));
     expect(r.rubrik).toBe("Programmet stoppades av ett fel");
     expect(r.forklaring).toContain("OverflowError");
-    expect(r.tips).toContain("result too large");
+    expect(r.tips).toContain("Pythons egen text"); // shown just below by the page
   });
 
   test("felText includes the row", () => {

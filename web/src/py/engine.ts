@@ -164,7 +164,7 @@ export class PyEngine {
         }
         if (svar.fel) {
           const f = forklaraFel(svar.fel);
-          meddelanden.push(`\`${anrop}\` stoppades av ett fel. ${f.rubrik}: ${f.forklaring} ${f.tips}`);
+          meddelanden.push(`\`${anrop}\` stoppades av ett fel. ${f.rubrik}: ${f.forklaring} ${f.tips} Pythons egen text: \`${svar.fel.typ}: ${svar.fel.meddelande}\``);
         }
         else if (!svar.lika) meddelanden.push(...jamforSvar(anrop, svar.faktisk, t.svar));
       }
