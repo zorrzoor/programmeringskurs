@@ -3,7 +3,7 @@
 import type { Fall, Filer, Ratta } from "../kurs-typer.ts";
 import { forklaraFel, type PyFel } from "./felmeddelanden.ts";
 import { PYTHON_KOD } from "./python-kod.ts";
-import { andraTal, beskrivFall, bytIFiler, jamforFil, jamforUtdata, jamforVariabel, kravMeddelande, normalisera } from "./rattning.ts";
+import { andraTal, beskrivFall, bytIFiler, fallFel, INGEN_UTSKRIFT, ingenUtskrift, jamforFil, jamforSvar, jamforUtdata, jamforVariabel, kravMeddelande, normalisera, pyVarde, tipsForUtskrift } from "./rattning.ts";
 
 /** The part of Pyodide that the engine uses (so a test can pass a fake). */
 export interface PyodideLite {
@@ -29,6 +29,8 @@ export interface KorAlternativ {
 export interface KorResultat {
   utdata: string;
   fel: PyFel | null;
+  /** What Python warns about in the code itself, in English. Left out when there is nothing. */
+  varningar?: string[];
 }
 
 /** One step of the step-by-step view: the row about to run, the variables as they are now, and the output so far. */
@@ -79,8 +81,8 @@ export class PyEngine {
       utdata += s;
       alt.onUtdata?.(s);
     };
-    const svar = JSON.parse(this.fn("_kor")(kod, cb, alt.grans ?? 20000)) as { fel: PyFel | null };
-    return { utdata, fel: svar.fel };
+    const svar = JSON.parse(this.fn("_kor")(kod, cb, alt.grans ?? 20000)) as { fel: PyFel | null; varningar: string[] };
+    return { utdata, fel: svar.fel, ...(svar.varningar.length > 0 ? { varningar: svar.varningar } : {}) };
   }
 
   /** Runs the code while recording every row that is executed (at most `maxSteg`). */
@@ -103,7 +105,7 @@ export class PyEngine {
   private korFall(kod: string, fall: Fall, alt: KorAlternativ): KorResultat {
     const kodFall = fall.varden ? this.fn("_satt_varden")(kod, JSON.stringify(fall.varden)) : kod;
     const filer = fall.andraTal ? andraTal(alt.filer) : alt.filer;
-    return this.run(kodFall, { stdin: fall.stdin ?? alt.stdin, filer: fall.byt ? bytIFiler(filer, fall.byt) : filer, grans: alt.grans });
+    return this.run(fall.anrop ? `${kodFall}\n${fall.anrop}` : kodFall, { stdin: fall.stdin ?? alt.stdin, filer: fall.byt ? bytIFiler(filer, fall.byt) : filer, grans: alt.grans });
   }
 
   /** Runs the code and rates it against the exercise's rule. */
@@ -113,21 +115,24 @@ export class PyEngine {
     let meddelanden: string[] = [];
     if (ratta.typ === "utdata") {
       meddelanden = jamforUtdata(k.utdata, ratta.forvantat, ratta.ignoreraVersaler, ratta.friOrdning);
+      if (meddelanden[0] === INGEN_UTSKRIFT) meddelanden = [ingenUtskrift(JSON.parse(this.fn("_tyst")(kod)) as Parameters<typeof ingenUtskrift>[0])];
+      else if (meddelanden.length > 0) meddelanden.push(...tipsForUtskrift(kod, k.utdata, ratta.forvantat));
       if (meddelanden.length === 0 && ratta.variabler) meddelanden = this.granskaVariabler(ratta.variabler);
       // #204: the other cases run only when the first is right; the first case that fails is explained.
+      const lika = (a: string, b: string) => normalisera(a, false).join("\n") === normalisera(b, false).join("\n");
+      let fast = true; // the program has printed the same in every case so far
       for (const fall of meddelanden.length === 0 ? (ratta.fall ?? []) : []) {
         const r = this.korFall(kod, fall, alt);
-        const nar = beskrivFall(fall);
         if (r.fel) {
           const f = forklaraFel(r.fel);
-          meddelanden.push(`Rätt för värdena i uppgiften, men ${nar} stoppas programmet av ett fel. ${f.rubrik}: ${f.forklaring}`);
+          meddelanden.push(`Rätt för värdena i uppgiften, men ${beskrivFall(fall)} stoppas programmet av ett fel. ${f.rubrik}: ${f.forklaring}`);
           break;
         }
-        if (jamforUtdata(r.utdata, fall.utdata, ratta.ignoreraVersaler, ratta.friOrdning).length > 0) {
-          const skrev = normalisera(r.utdata, false).join(" / ") || "(ingenting)";
-          meddelanden.push(
-            `Rätt för värdena i uppgiften, men programmet ska fungera för andra värden också: ${nar} ska utskriften vara \`${normalisera(fall.utdata, false).join(" / ")}\`, men programmet skrev \`${skrev}\`. Använder koden variablerna (eller svaren) i stället för färdiga värden?`,
-          );
+        // With an added call, only what the call itself printed counts: the lines before it are the program's own.
+        const skrev = fall.anrop ? normalisera(r.utdata, false).slice(normalisera(ratta.forvantat, false).length).join("\n") : r.utdata;
+        fast &&= lika(skrev, ratta.forvantat);
+        if (jamforUtdata(skrev, fall.utdata, ratta.ignoreraVersaler, ratta.friOrdning).length > 0) {
+          meddelanden.push(fallFel(fall, skrev, fast));
           break;
         }
       }
@@ -152,7 +157,7 @@ export class PyEngine {
           faktisk: string;
           fel: PyFel | null;
         };
-        const anrop = `${ratta.namn}(${t.indata.map((x) => JSON.stringify(x)).join(", ")})`;
+        const anrop = `${ratta.namn}(${t.indata.map((x) => pyVarde(x, '"')).join(", ")})`;
         if (!svar.finns) {
           meddelanden.push(`Funktionen \`${ratta.namn}\` finns inte. Har du skrivit \`def ${ratta.namn}(...)\`?`);
           break;
@@ -161,16 +166,21 @@ export class PyEngine {
           const f = forklaraFel(svar.fel);
           meddelanden.push(`\`${anrop}\` stoppades av ett fel. ${f.rubrik}: ${f.forklaring} ${f.tips}`);
         }
-        else if (!svar.lika) meddelanden.push(`\`${anrop}\` gav \`${svar.faktisk}\`, men det ska bli \`${JSON.stringify(t.svar)}\`.`);
+        else if (!svar.lika) meddelanden.push(...jamforSvar(anrop, svar.faktisk, t.svar));
       }
     }
     if (alt.krav && alt.krav.length > 0) {
       const saknas = JSON.parse(this.fn("_krav")(kod, JSON.stringify(alt.krav))) as string[];
-      meddelanden.push(...saknas.map(kravMeddelande));
+      // Without the seed the output is random, so what was printed says nothing.
+      if (saknas.includes("anropa:seed")) meddelanden = [kravMeddelande("anropa:seed")];
+      else meddelanden.push(...saknas.map(kravMeddelande));
     }
     let notering: string | undefined;
     if (meddelanden.length === 0 && ratta.typ === "utdata" && ratta.ignoreraVersaler && jamforUtdata(k.utdata, ratta.forvantat, false, ratta.friOrdning).length > 0) {
       notering = "Här spelade stora och små bokstäver ingen roll, så svaret räknades som rätt fast det inte ser likadant ut.";
+    }
+    if (meddelanden.length === 0 && k.varningar?.some((v) => v.includes("invalid escape sequence"))) {
+      notering = 'Skriv ett `r` framför mönstret, som `r"\\d+"`. Då låter Python bakstrecken vara. Det fungerade ändå den här gången, men inte för alla mönster.';
     }
     return { ok: meddelanden.length === 0, meddelanden, utdata: k.utdata, fel: null, ...(notering ? { notering } : {}) };
   }

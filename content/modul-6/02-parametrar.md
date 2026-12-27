@@ -49,7 +49,7 @@ uppgift: "Skapa en funktion `visa_pris(pris)` som skriver ut `Priset är`, prise
 krav: ["funktion"]
 start: |
   # skriv din kod här
-ratta: {utdata: "Priset är 25 kr"}
+ratta: {utdata: "Priset är 25 kr", fall: [{anrop: "visa_pris(40)", utdata: "Priset är 40 kr"}]}
 ledtradar:
   - Funktionen har en parameter, och använder den i en utskrift.
   - Använd en f-sträng så att priset hamnar mitt i texten.
@@ -67,7 +67,7 @@ uppgift: "Skapa en funktion `addera(a, b)` som skriver ut summan av `a` och `b`.
 krav: ["funktion"]
 start: |
   # skriv din kod här
-ratta: {utdata: "11"}
+ratta: {utdata: "11", fall: [{anrop: "addera(10, 5)", utdata: "15"}]}
 ledtradar:
   - Funktionen ska ha två parametrar, skilda med komma.
   - Skriv ut summan inne i funktionen.

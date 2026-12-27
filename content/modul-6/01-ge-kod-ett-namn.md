@@ -76,7 +76,7 @@ uppgift: "Skapa en funktion `tack` som skriver ut `Tack!`, och anropa den två g
 krav: ["funktion"]
 start: |
   # skriv din kod här
-ratta: {utdata: "Tack!\nTack!"}
+ratta: {utdata: "Tack!\nTack!", fall: [{anrop: "tack()", utdata: "Tack!"}]}
 ledtradar:
   - Du behöver en definition med def, och två anrop efteråt.
   - Definitionen slutar med kolon, och print har indrag. Anropen har inget indrag.

@@ -2,7 +2,7 @@
 // streamed to a callback, describes an error as plain data, and answers the three kinds of checks. Comparing and
 // the Swedish wording are done in TypeScript (rattning.ts, felmeddelanden.ts), so that they can be tested without it.
 export const PYTHON_KOD = `
-import sys, json, math, builtins, os, re, shutil
+import sys, json, math, builtins, os, re, shutil, warnings
 
 _ARBETE = "/tmp/kurs"
 
@@ -117,6 +117,25 @@ def _fel(e):
 
 _ns = {}
 
+def _kompilera(kod):
+    # Python's warnings about the code (an "r" missing before a pattern) are in English and not something the program
+    # printed: kept apart from the output (#272).
+    with warnings.catch_warnings(record=True) as varningar:
+        warnings.simplefilter("always")
+        return compile(kod, "<kod>", "exec"), [str(v.message) for v in varningar]
+
+def _tyst(kod):
+    # Why a program printed nothing: functions never called (a call inside the function itself does not count), an SQL
+    # query, and whether there is a print at all.
+    import ast
+    tree = ast.parse(kod)
+    def anrop(nod):
+        return [n.func.id for n in ast.walk(nod) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    alla = anrop(tree)
+    oanropade = [f.name for f in tree.body if isinstance(f, ast.FunctionDef) and alla.count(f.name) == anrop(f).count(f.name)]
+    sql = any(isinstance(n, ast.Constant) and isinstance(n.value, str) and re.search(r"\\bSELECT\\b", n.value, re.I) for n in ast.walk(tree))
+    return json.dumps({"oanropade": oanropade, "sql": sql, "print": "print" in alla})
+
 def _kor(kod, cb, limit):
     global _ns, _kod
     _kod = kod
@@ -124,13 +143,15 @@ def _kor(kod, cb, limit):
     gammal = (sys.stdout, sys.stderr)
     sys.stdout = sys.stderr = _Ut(cb, limit)
     fel = None
+    varningar = []
     try:
-        exec(compile(kod, "<kod>", "exec"), _ns)
+        program, varningar = _kompilera(kod)
+        exec(program, _ns)
     except BaseException as e:
         fel = _fel(e)
     finally:
         sys.stdout, sys.stderr = gammal
-    return json.dumps({"fel": fel})
+    return json.dumps({"fel": fel, "varningar": varningar})
 
 def _variabel(namn, forvantat_json):
     if namn not in _ns:
@@ -229,7 +250,7 @@ def _krav(kod, krav_json):
         elif k.startswith("import:"):
             ok = importerar(k[7:])
         elif k.startswith("anropa:"):
-            ok = anrop(k[7:])
+            ok = any(anrop(namn) for namn in k[7:].split(","))
         elif k.startswith("sql:"):
             # #220: an SQL query in the code (a text) that uses the word, e.g. sql:HAVING
             ord_ = k[4:].upper()
@@ -285,8 +306,9 @@ def _stega(kod, cb, limit, maxsteg):
         return spar
 
     try:
+        program, _ = _kompilera(kod)
         sys.settrace(spar)
-        exec(compile(kod, "<kod>", "exec"), _ns)
+        exec(program, _ns)
     except _ForMangaSteg:
         pass
     except BaseException as e:

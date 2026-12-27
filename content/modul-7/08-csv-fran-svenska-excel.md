@@ -111,7 +111,7 @@ facit: |
 
 ```ovning
 id: m7-sv-funktion
-uppgift: "Skriv en funktion `till_tal(text)` som gör om en text med decimalkomma, som `\"31500,50\"`, till ett decimaltal."
+uppgift: "Skriv en funktion `till_tal(text)` som gör om en text med decimalkomma, som `\"31500,50\"`, till ett decimaltal. Den ska klara hela tal också, som `\"12\"`."
 start: |
   # skriv din funktion här
 ratta: {"funktion": "till_tal", "tester": [{"in": ["31500,50"], "ut": 31500.5}, {"in": ["12"], "ut": 12.0}, {"in": ["0,25"], "ut": 0.25}]}

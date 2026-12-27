@@ -1,11 +1,67 @@
 // Comparing what a program printed with what an exercise wants, and kind Swedish feedback (docs/koncept.md §2, §7):
 // say what was almost right and where to look, never only "wrong". Pure functions: no Pyodide here.
+import type { Fall } from "../kurs-typer.ts";
 
 /** Output compared the forgiving way: line endings, spaces at the end of lines and blank lines at the end do not count. */
 export function normalisera(utdata: string, ignoreraVersaler: boolean): string[] {
   const rader = utdata.replace(/\r\n/g, "\n").split("\n").map((r) => r.replace(/\s+$/, ""));
   while (rader.length > 0 && rader[rader.length - 1] === "") rader.pop();
   return ignoreraVersaler ? rader.map((r) => r.toLocaleLowerCase("sv")) : rader;
+}
+
+/** A value from the course data as Python writes it (#272): True and None, not true and null. */
+export function pyVarde(v: unknown, citat: '"' | "'" = "'"): string {
+  if (v === null || v === undefined) return "None";
+  if (typeof v === "boolean") return v ? "True" : "False";
+  if (typeof v === "string") {
+    const c = v.includes(citat) ? (citat === '"' ? "'" : '"') : citat;
+    return c + v.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replaceAll(c, `\\${c}`) + c;
+  }
+  if (Array.isArray(v)) return `[${v.map((x) => pyVarde(x, citat)).join(", ")}]`;
+  if (typeof v === "object") return `{${Object.entries(v).map(([k, x]) => `${pyVarde(k, citat)}: ${pyVarde(x, citat)}`).join(", ")}}`;
+  return String(v);
+}
+
+/** Output inside a sentence: every line on its own, and how many they are. */
+export function visaUtskrift(utdata: string): string {
+  const rader = normalisera(utdata, false);
+  if (rader.length === 0) return "ingenting";
+  if (rader.length === 1) return visa(rader[0] as string);
+  return `${rader.slice(0, -1).map(visa).join(", ")} och ${visa(rader[rader.length - 1] as string)} (${rader.length} rader)`;
+}
+
+export const INGEN_UTSKRIFT = "Programmet skrev inte ut något. Glömde du `print(...)`?";
+
+/** Nothing was printed: say why when the code shows it, instead of asking for a print that is there (#272). */
+export function ingenUtskrift(varfor: { oanropade: string[]; sql: boolean; print: boolean }): string {
+  const [namn] = varfor.oanropade;
+  if (namn) return `Programmet skrev inte ut något, för funktionen \`${namn}\` anropas aldrig. Skriv \`${namn}(...)\` på en egen rad under funktionen, utan indrag.`;
+  if (varfor.sql) return "SQL-frågan hittade inga rader, så inget skrevs ut. Kolla villkoret, och att texten är skriven precis som i tabellen: stora och små bokstäver räknas.";
+  if (varfor.print) return "Programmet skrev inte ut något, fast det finns en `print(...)` i koden. Kom programmet dit? Titta på villkoret eller loopen som den står i.";
+  return INGEN_UTSKRIFT;
+}
+
+/** Extra help when the output shows a common misunderstanding (#272): the text in input() and None. */
+export function tipsForUtskrift(kod: string, faktisk: string, forvantat: string): string[] {
+  const tips: string[] = [];
+  const fragor = [...kod.matchAll(/\binput\(\s*f?(["'])(.+?)\1/g)].map((m) => (m[2] as string).trim()).filter((f) => f !== "");
+  if (fragor.some((f) => faktisk.includes(f) && !forvantat.includes(f))) tips.push("Texten i `input(\"...\")` räknas som utskrift. Lämna parentesen tom i den här uppgiften: `input()`.");
+  if (/\bNone\b/.test(faktisk) && !/\bNone\b/.test(forvantat)) {
+    if (/\.(append|sort|insert|remove|extend|reverse|shuffle)\(/.test(kod)) tips.push("`None` betyder \"inget\". Till exempel `append` och `sort` ändrar listan på plats och lämnar inte tillbaka den. Skriv dem på en egen rad, och skriv ut listan på raden efter.");
+    else if (/\bdef\b/.test(kod)) tips.push("`None` betyder \"inget\". En funktion utan `return` lämnar tillbaka `None`.");
+  }
+  return tips;
+}
+
+/** A case that failed, explained. `fast`: the program prints the same whatever the values are. */
+export function fallFel(fall: Fall, skrev: string, fast: boolean): string {
+  const nar = beskrivFall(fall);
+  const vantat = normalisera(fall.utdata, false).length === 0 ? `${nar} ska programmet inte skriva ut något, men det skrev ${visaUtskrift(skrev)}` : `${nar} ska utskriften vara ${visaUtskrift(fall.utdata)}, men programmet skrev ${visaUtskrift(skrev)}`;
+  let rad = "";
+  if (fast) rad = " Använder koden variablerna (eller svaren) i stället för färdiga värden?";
+  else if (fall.varden) rad = " Prova själv: ändra värdet i koden och följ den med Stegvis.";
+  else if (fall.stdin) rad = " Prova själv: kör koden och svara så.";
+  return `Rätt för värdena i uppgiften, men programmet ska fungera för andra värden också: ${vantat}.${rad}`;
 }
 
 const visa = (r: string) => (r === "" ? "(en tom rad)" : `\`${r}\``);
@@ -38,7 +94,7 @@ function jamforUtanOrdning(a: string[], f: string[]): string[] {
     else extra.push(r);
   }
   if (kvar.length === 0 && extra.length === 0) return [];
-  if (a.length === 0) return ["Programmet skrev inte ut något. Glömde du `print(...)`?"];
+  if (a.length === 0) return [INGEN_UTSKRIFT];
   const messages = ["Ordningen på raderna spelar ingen roll här, men innehållet stämmer inte."];
   if (kvar.length > 0) messages.push(`Det saknas: ${kvar.map(visa).join(", ")}`);
   if (extra.length > 0) messages.push(`Det här ska inte vara med: ${extra.map(visa).join(", ")}`);
@@ -51,7 +107,7 @@ export function jamforUtdata(faktisk: string, forvantat: string, ignoreraVersale
   const f = normalisera(forvantat, ignoreraVersaler);
   if (friOrdning) return jamforUtanOrdning(a, f);
   if (a.length === f.length && a.every((r, i) => r === f[i])) return [];
-  if (a.length === 0) return ["Programmet skrev inte ut något. Glömde du `print(...)`?"];
+  if (a.length === 0) return [INGEN_UTSKRIFT];
   const rader = a.map((r, i) => ({ r, i })).find(({ r, i }) => r !== f[i]);
   const forstaAvvikelse = rader ?? { r: "", i: Math.min(a.length, f.length) };
   const messages: string[] = [];
@@ -93,7 +149,9 @@ export function kravMeddelande(krav: string): string {
     case "lista": return "Uppgiften ber om en lista (med hakparenteser, `[...]`), men koden skapar ingen.";
     case "uppslag": return "Uppgiften ber om ett uppslag (med klamrar, `{...}`), men koden skapar inget.";
     case "import": return `Uppgiften ber dig använda modulen \`${namn}\`, men koden hämtar den inte med \`import ${namn}\`.`;
-    case "anropa": return `Uppgiften ber dig använda \`${namn}\`, men koden anropar den inte.`;
+    case "anropa": if (namn === "seed") return "Börja med `random.seed(...)`, med talet som står i uppgiften. Utan den blir slumptalen olika varje gång, och då går svaret inte att kontrollera.";
+      if (namn?.includes(",")) return `Uppgiften ska lösas med ${namn.split(",").map((n) => `\`${n}\``).join(" eller ")}, men koden anropar inget av dem.`;
+      return `Uppgiften ber dig använda \`${namn}\`, men koden anropar den inte.`;
     case "sql": return `Uppgiften ska lösas med en SQL-fråga som använder \`${namn}\`, men koden har ingen sådan fråga.`;
     case "inte-anropa": return `Uppgiften ber dig lösa det utan \`${namn}\`, men koden använder den.`;
     default: return `Uppgiften har ett krav (${krav}) som koden inte uppfyller.`;
@@ -101,11 +159,12 @@ export function kravMeddelande(krav: string): string {
 }
 
 /** The case of an output exercise in words (#204): "när betyg är 75" or "när svaret är 8". */
-export function beskrivFall(fall: { varden?: Record<string, unknown>; stdin?: string[]; andraTal?: boolean; byt?: Record<string, string> }): string {
+export function beskrivFall(fall: Omit<Fall, "utdata">): string {
   const delar = [
     ...(fall.andraTal ? ["filerna innehåller andra tal"] : []),
     ...Object.entries(fall.byt ?? {}).map(([fran, till]) => `\`${fran}\` i filen är \`${till}\``),
-    ...Object.entries(fall.varden ?? {}).map(([namn, v]) => `\`${namn}\` är \`${typeof v === "string" ? JSON.stringify(v) : JSON.stringify(v)}\``),
+    ...Object.entries(fall.varden ?? {}).map(([namn, v]) => `\`${namn}\` är \`${pyVarde(v, '"')}\``),
+    ...(fall.anrop ? [`programmet också kör \`${fall.anrop}\``] : []),
     ...(fall.stdin && fall.stdin.length > 0 ? [`svaret är ${fall.stdin.map((s) => `\`${s}\``).join(" och sedan ")}`] : []),
   ];
   return `när ${delar.join(" och ")}`;
@@ -123,11 +182,20 @@ export function bytIFiler(filer: Record<string, string> | undefined, byt: Record
   return Object.fromEntries(Object.entries(filer).map(([namn, text]) => [namn, Object.entries(byt).reduce((t, [fran, till]) => t.replaceAll(fran, till), text)]));
 }
 
+const decimalkomma = (faktisk: string, forvantat: unknown): string[] =>
+  typeof forvantat === "number" && /^\(-?\d+, \d+\)$/.test(faktisk) ? ["Det ser ut som du skrev ett komma i ett decimaltal. Decimaltal skrivs med punkt, inte komma."] : [];
+
+/** Messages for a function that gave the wrong answer. */
+export function jamforSvar(anrop: string, faktisk: string, forvantat: unknown): string[] {
+  const hint = faktisk === "None" && forvantat !== null ? ["`None` betyder att funktionen inte lämnade tillbaka något. Saknas `return`?"] : decimalkomma(faktisk, forvantat);
+  return [`\`${anrop}\` gav \`${faktisk}\`, men det ska bli \`${pyVarde(forvantat)}\`.`, ...hint];
+}
+
 export const jamforVariabel = (namn: string, svar: { finns: boolean; lika: boolean; faktisk: string }, forvantat: unknown): string[] => {
   if (!svar.finns) return [`Variabeln \`${namn}\` finns inte. Har du stavat den rätt, och skapat den i ditt program?`];
   if (svar.lika) return [];
-  const hint = typeof forvantat === "number" && /^\(\d+, \d+\)$/.test(svar.faktisk) ? ["Det ser ut som du skrev ett komma i ett decimaltal. Decimaltal skrivs med punkt, inte komma."] : [];
-  return [`\`${namn}\` har värdet \`${svar.faktisk}\`, men det ska vara \`${JSON.stringify(forvantat)}\`.`, ...hint];
+  const hint = decimalkomma(svar.faktisk, forvantat);
+  return [`\`${namn}\` har värdet \`${svar.faktisk}\`, men det ska vara \`${pyVarde(forvantat)}\`.`, ...hint];
 };
 
 /** Messages for a file that the program should have written; an empty list when its content matches. */
