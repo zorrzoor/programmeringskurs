@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { andraTal, beskrivFall, bytIFiler, jamforFil, jamforUtdata, jamforVariabel, kravMeddelande, normalisera } from "../src/py/rattning.ts";
+import { andraTal, beskrivFall, bytIFiler, jamforFil, jamforUtdata, jamforVariabel, kravMeddelande, normalisera, pyVarde, visaUtskrift } from "../src/py/rattning.ts";
 
 describe("normalisera", () => {
   test("trailing spaces, line endings and blank lines at the end do not count", () => {
@@ -110,3 +110,15 @@ describe("cases with other numbers in the files (#220)", () => {
   });
 });
 
+
+describe("values and output in a sentence (#272)", () => {
+  test("values are written as Python writes them", () => {
+    expect([true, false, null, 2.5, "Åsa", "it's", ["a", 1], { a: [true] }].map((v) => pyVarde(v))).toEqual(["True", "False", "None", "2.5", "'Åsa'", '"it\'s"', "['a', 1]", "{'a': [True]}"]);
+    expect(pyVarde("a\nb\\d", '"')).toBe('"a\\nb\\\\d"');
+  });
+  test("several lines are told apart", () => {
+    expect(visaUtskrift("")).toBe("ingenting");
+    expect(visaUtskrift("a\n")).toBe("`a`");
+    expect(visaUtskrift("a\n\nb")).toBe("`a`, (en tom rad) och `b` (3 rader)");
+  });
+});

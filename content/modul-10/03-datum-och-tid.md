@@ -55,7 +55,7 @@ forklaring: "Februari 2026 har 28 dagar (2026 är inte ett skottår), så skilln
 ```ovning
 id: m10-datum-dagar
 uppgift: "Skriv ut hur många dagar det är mellan 2026-10-18 och 2026-12-24."
-krav: ["anropa:date"]
+krav: ["anropa:date,fromisoformat,strptime"]
 start: |
   from datetime import date
 ratta: {"utdata": "67"}

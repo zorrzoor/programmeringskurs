@@ -4,6 +4,7 @@ import { loadPyodide } from "pyodide";
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Ratta } from "../src/kurs-typer.ts";
 import { PyEngine, type PyodideLite } from "../src/py/engine.ts";
+import { alla } from "../src/kurs.ts";
 import { forklaraFel } from "../src/py/felmeddelanden.ts";
 
 let e: PyEngine;
@@ -336,5 +337,86 @@ describe("limits and files (#258)", () => {
   });
   test("a missing last row is said in correct Swedish", () => {
     expect(e.kontrollera("print(1)", { typ: "utdata", forvantat: "1\n2", ignoreraVersaler: false }).meddelanden.join(" ")).toContain("Det saknas en rad i slutet");
+  });
+});
+
+describe("what the rating says (#272)", () => {
+  const ovning = (id: string) => {
+    for (const b of alla().flatMap((l) => l.block)) if (b.typ === "ovning" && b.id === id) return b;
+    throw new Error(`no exercise ${id}`);
+  };
+  const ge = (id: string, kod: string) => {
+    const b = ovning(id);
+    return e.kontrollera(kod, b.ratta, { stdin: b.stdin, filer: b.filer, krav: b.krav });
+  };
+  const medFacit = (id: string, fran: string | RegExp, till: string) => {
+    const { facit } = ovning(id);
+    const kod = facit.replace(fran, till);
+    expect(kod).not.toBe(facit);
+    return ge(id, kod);
+  };
+
+  test.each([
+    ["the lesson's own way to write a date", "m10-datum-dagar", 'from datetime import date\nprint((date.fromisoformat("2026-12-24") - date.fromisoformat("2026-10-18")).days)'],
+    ["strptime", "m10-datum-dagar", 'from datetime import datetime\nprint((datetime.strptime("2026-12-24", "%Y-%m-%d") - datetime.strptime("2026-10-18", "%Y-%m-%d")).days)'],
+  ])("right: %s", (_vad, id, kod) => {
+    expect(ge(id, kod)).toMatchObject({ ok: true, meddelanden: [] });
+  });
+  test("right: rows in another order when the task asks for none", () => {
+    expect(medFacit("m8-select-kolumner", "FROM varor", "FROM varor ORDER BY pris").ok).toBe(true);
+  });
+  test("a pattern without r is right, with a note in Swedish and no English in the output", () => {
+    const k = medFacit("m10-regex-summa", /(?<=\()r"/, '"');
+    expect(k).toMatchObject({ ok: true, utdata: "60\n" });
+    expect(k.notering).toContain('`r"\\d+"`');
+  });
+
+  test("True and None are written as in Python", () => {
+    expect(ge("m6-dela-ar-jamnt", "def ar_jamnt(tal):\n    return str(tal % 2 == 0)").meddelanden[0]).toBe("`ar_jamnt(4)` gav `'True'`, men det ska bli `True`.");
+    expect(ge("m6-return-dubbla", "def dubbla(x):\n    print(x * 2)").meddelanden[1]).toContain("Saknas `return`?");
+    expect(ge("m6-return-moms", "def moms(pris):\n    return pris * 0,25").meddelanden.join(" ")).toContain("punkt, inte komma");
+  });
+
+  test.each([
+    ["m6-funktion-skapa", 'def tack():\n    print("Tack!")', "funktionen `tack` anropas aldrig"],
+    ["m6-funktion-skapa", 'def tack():\n    print("Tack!")\n    tack()\n    tack()', "funktionen `tack` anropas aldrig"],
+    ["m6-funktion-skapa", 'def tack():\n    print("Tack!")\ntack', "funktionen `tack` anropas aldrig"],
+    ["m3-if-varmt", 'temp = 25\nif temp > 30:\n    print("Varmt")', "Titta på villkoret"],
+    ["m3-if-varmt", "temp = 25", "Glömde du `print(...)`?"],
+  ])("nothing printed in %s: %j", (id, kod, text) => {
+    expect(ge(id, kod).meddelanden[0]).toContain(text);
+  });
+  test("nothing printed: an SQL query without rows", () => {
+    expect(medFacit("m8-where-och", "'dryck'", "'Dryck'").meddelanden[0]).toContain("SQL-frågan hittade inga rader");
+  });
+
+  test("a function that prints a fixed answer is not accepted", () => {
+    expect(medFacit("m6-param-tva", "a + b", "11").meddelanden[0]).toContain("när programmet också kör `addera(10, 5)` ska utskriften vara `15`, men programmet skrev `11`. Använder koden variablerna");
+    expect(medFacit("m6-param-pris", "{pris}", "25").ok).toBe(false);
+  });
+
+  test("random numbers without the seed are never right, and the message says why", () => {
+    for (const id of ["m10-slump-tarning", "m10-slump-val", "m10-slump-fem", "m10-slump-blanda"]) {
+      const k = medFacit(id, /random\.seed\(\d+\)\n/, "");
+      expect(k.ok, id).toBe(false);
+      expect(k.meddelanden, id).toHaveLength(1);
+      expect(k.meddelanden[0], id).toContain("Börja med `random.seed(...)`");
+    }
+  });
+
+  test("a case that failed is explained: fixed values, or a limit that is wrong", () => {
+    const fast = ge("m3-jamfor-alder", "alder = 17\nprint(False)").meddelanden[0];
+    expect(fast).toContain("i stället för färdiga värden?");
+    const grans = medFacit("m3-jamfor-alder", ">=", ">").meddelanden[0];
+    expect(grans).toContain("när `alder` är `18` ska utskriften vara `True`, men programmet skrev `False`.");
+    expect(grans).not.toContain("färdiga värden");
+    expect(grans).toContain("Stegvis");
+    expect(medFacit("m3-elif-temp", "elif temp > 10", "if temp > 10").meddelanden[0]).toContain("skrev `Varmt` och `Lagom` (2 rader)");
+    expect(ge("m3-if-varmt", 'temp = 25\nprint("Varmt")').meddelanden[0]).toContain("ska programmet inte skriva ut något, men det skrev `Varmt`");
+  });
+
+  test("the text in input() and None in the output are explained", () => {
+    expect(medFacit("m3-else-input", "input()", 'input("Tal? ")').meddelanden[1]).toContain("räknas som utskrift");
+    expect(ge("m5-andra-lagg-till", "tal = [1, 2, 3]\nprint(tal.append(4))").meddelanden[1]).toContain("ändrar listan på plats");
   });
 });

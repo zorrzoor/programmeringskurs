@@ -23,6 +23,8 @@ export interface Fall {
   andraTal?: boolean;
   /** Text in the lesson's files to replace (#271), for values whose order must change: {"bulle,4,15": "bulle,12,15"}. */
   byt?: Record<string, string>;
+  /** A call added after the learner's program (#272), e.g. addera(10, 5): `utdata` is then what that call alone prints. */
+  anrop?: string;
   /** The expected output, or the expected content of the file. */
   utdata: string;
 }

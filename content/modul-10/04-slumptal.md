@@ -52,7 +52,7 @@ forklaring: "randint(1, 6) ger alltid ett heltal från 1 till 6, oavsett startv�
 ```ovning
 id: m10-slump-tarning
 uppgift: "Börja med `random.seed(42)` och skriv ut ett slumpat heltal från 1 till 100."
-krav: ["anropa:randint"]
+krav: ["anropa:seed", "anropa:randint"]
 start: |
   import random
 ratta: {"utdata": "82"}
@@ -70,6 +70,7 @@ facit: |
 ```ovning
 id: m10-slump-val
 uppgift: "Börja med `random.seed(7)` och skriv ut ett slumpat val ur listan `farger`."
+krav: ["anropa:seed"]
 start: |
   import random
 
@@ -90,7 +91,7 @@ facit: |
 ```ovning
 id: m10-slump-fem
 uppgift: "Börja med `random.seed(3)` och skriv ut fem tärningskast (heltal 1 till 6), ett per rad."
-krav: ["anropa:randint", "loop"]
+krav: ["anropa:seed", "anropa:randint", "loop"]
 start: |
   import random
 ratta: {"utdata": "2\n5\n5\n2\n3"}
@@ -109,6 +110,7 @@ facit: |
 ```ovning
 id: m10-slump-blanda
 uppgift: "Börja med `random.seed(5)`, blanda listan `tal` med `random.shuffle` och skriv ut den."
+krav: ["anropa:seed"]
 start: |
   import random
 
