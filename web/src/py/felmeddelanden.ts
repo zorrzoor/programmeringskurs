@@ -4,6 +4,8 @@ export interface PyFel {
   typ: string;
   meddelande: string;
   rad: number | null;
+  /** For an unknown name: the name the learner probably meant (python-kod.ts). Left out when nothing is close enough. */
+  forslag?: string;
 }
 
 export interface Forklaring {
@@ -28,10 +30,12 @@ const REGLER: Regel[] = [
   {
     typ: /^NameError$/,
     meddelande: /name '(.+)' is not defined/,
-    gor: (m) => ({
+    gor: (m, fel) => ({
       rubrik: "Python känner inte till namnet",
-      forklaring: `Python hittar inget som heter ${q(m?.[1] ?? "?")}.`,
-      tips: "Har du stavat fel? Python skiljer på stora och små bokstäver. Eller har du glömt att skapa variabeln på en rad högre upp? Är det en text ska den stå inom citattecken.",
+      forklaring: `Python hittar inget som heter ${q(m?.[1] ?? "?")}.${fel.forslag ? ` Menade du ${q(fel.forslag)}?` : ""}`,
+      tips: fel.forslag
+        ? "Namnet ska skrivas likadant överallt, och Python skiljer på stora och små bokstäver. Är det en text ska den stå inom citattecken."
+        : "Har du stavat fel? Python skiljer på stora och små bokstäver. Eller har du glömt att skapa variabeln på en rad högre upp? Är det en text ska den stå inom citattecken.",
     }),
   },
   {

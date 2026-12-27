@@ -272,6 +272,52 @@ describe("the explanation of a real error", () => {
   });
 });
 
+describe("Menade du …? (#266)", () => {
+  const forslag = (kod: string) => e.run(kod).fel?.forslag;
+  test.each([
+    ["a letter too many", "pris = 20\nprint(prise)", "pris"],
+    ["a letter missing", "antal = 2\nprint(anta)", "antal"],
+    ["a letter changed", "ålder = 30\nprint(alder)", "ålder"],
+    ["swapped letters", "namn = 1\nprint(nman)", "namn"],
+    ["upper and lower case", "Namn = 1\nprint(namn)", "Namn"],
+    ["a function in Python", 'prnt("Hej")', "print"],
+    ["a function in Python, upper case", 'Print("Hej")', "print"],
+    ["a short function, swapped", 'print(itn("3"))', "int"],
+    ["true", "klar = true", "True"],
+    ["the learner's own function", "def dubbla(x):\n    return x * 2\nprint(dubla(2))", "dubbla"],
+    ["a name inside a function", "def f(summa):\n    return suma\nf(1)", "summa"],
+  ])("%s", (_namn, kod, ratt) => {
+    expect(forslag(kod)).toBe(ratt);
+  });
+  test.each([
+    ["forgotten quotes", "namn = 1\nprint(Hej)"],
+    ["forgotten quotes around a word like a function", "print(prins)"],
+    ["a variable that was never created", "pris = 20\nprint(antal)"],
+    ["another number", "tal1 = 1\nprint(tal2)"],
+    ["another letter at the end", "pris_a = 1\nprint(pris_b)"],
+    ["a short name", "rad = 1\nprint(röd)"],
+    ["two names equally close", "vara = 1\nvark = 2\nprint(varg)"],
+    ["the Swedish word lista", "print(lista(3))"],
+    ["used before a value in a function", "x = 1\ndef f():\n    x += 1\nf()"],
+    ["a NameError the learner raises", 'raise NameError("pris")'],
+  ])("no suggestion: %s", (_namn, kod) => {
+    const { fel } = e.run(kod);
+    expect(fel).not.toBeNull();
+    expect(fel?.forslag).toBeUndefined();
+  });
+  test("the explanation asks, and the step-by-step view gets the same suggestion", () => {
+    const { fel } = e.stega("pris = 20\nprint(prise)");
+    expect(forklaraFel(fel as NonNullable<typeof fel>).forklaring).toBe("Python hittar inget som heter `prise`. Menade du `pris`?");
+  });
+  test("a function called by the rating gets a suggestion too", () => {
+    const k = e.kontrollera("def dubbla(tal):\n    return tall * 2", { typ: "funktion", namn: "dubbla", tester: [{ indata: [2], svar: 4 }] });
+    expect(k.ok).toBe(false);
+    expect(k.meddelanden[0]).not.toContain("Menade du"); // tal has three letters: too short to be sure
+    const l = e.kontrollera("def dubbla(antal):\n    return antl * 2", { typ: "funktion", namn: "dubbla", tester: [{ indata: [2], svar: 4 }] });
+    expect(l.meddelanden[0]).toContain("Menade du `antal`?");
+  });
+});
+
 describe("limits and files (#258)", () => {
   test("the learner's except does not hide that the steps were cut", () => {
     for (const fangar of ["except Exception:", "except:"]) {
