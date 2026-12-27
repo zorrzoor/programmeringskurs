@@ -2,7 +2,7 @@
 // streamed to a callback, describes an error as plain data, and answers the three kinds of checks. Comparing and
 // the Swedish wording are done in TypeScript (rattning.ts, felmeddelanden.ts), so that they can be tested without it.
 export const PYTHON_KOD = `
-import sys, json, math, builtins, os, shutil
+import sys, json, math, builtins, os, re, shutil
 
 _ARBETE = "/tmp/kurs"
 
@@ -53,8 +53,50 @@ class _Ut:
     def flush(self):
         pass
 
+# "Did you mean ...?" for a name Python does not know (#266). Stricter than Python's own suggestions: a wrong one is worse
+# than none, so nothing is said when the likeness is weak or two names are equally close.
+_INBYGGDA = ("print", "input", "int", "float", "str", "len", "sum", "max", "min", "round", "sorted", "range", "open", "set", "dict", "abs")
+_kod = ""
+
+def _ett_fel_ifran(a, b):
+    # One letter added, missing or changed, or two neighbours swapped.
+    if len(a) > len(b):
+        a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    if len(a) < len(b):
+        return a[i:] == b[i + 1:]
+    return a[i + 1:] == b[i + 1:] or _omkastad(a, b)
+
+def _omkastad(a, b):
+    skilda = [i for i in range(len(a)) if a[i] != b[i]] if len(a) == len(b) else []
+    return len(skilda) == 2 and skilda[1] == skilda[0] + 1 and a[skilda[0]] == b[skilda[1]] and a[skilda[1]] == b[skilda[0]]
+
+def _delar(namn):
+    # What tells names like pris1/pris2 and pris_a/pris_b apart: they are different names, not misspellings.
+    return re.findall(r"\\d+|(?<![^_])[^\\W_](?![^_])", namn)
+
+def _forslag(namn, egna):
+    egna = {n for n in egna if isinstance(n, str) and not n.startswith("_")}
+    # A word without quotes is easily like a function's name, so those are only suggested where something is called.
+    anropas = re.search(r"\\b" + re.escape(namn) + r"\\s*\\(", _kod) is not None
+    inbyggda = set(_INBYGGDA) if anropas else set()
+    lika = [n for n in egna | inbyggda | {"True", "False", "None"} if n.lower() == namn.lower()]
+    if lika:
+        return lika[0] if len(lika) == 1 else None
+    a = namn.lower()
+    nara = []
+    for n in egna | inbyggda:
+        b = n.lower()
+        kort = min(len(a), len(b)) < 4 and not (n in inbyggda and max(len(a), len(b)) >= 4)
+        if _delar(a) == _delar(b) and (_omkastad(a, b) and len(a) >= 3 if kort else _ett_fel_ifran(a, b)):
+            nara.append(n)
+    return nara[0] if len(nara) == 1 else None
+
 def _fel(e):
     rad = None
+    ram = None
     if isinstance(e, SyntaxError):
         rad = e.lineno
         meddelande = e.msg
@@ -64,13 +106,20 @@ def _fel(e):
         while tb is not None:
             if tb.tb_frame.f_code.co_filename == "<kod>":
                 rad = tb.tb_lineno
+                ram = tb.tb_frame
             tb = tb.tb_next
-    return {"typ": type(e).__name__, "meddelande": meddelande, "rad": rad}
+    fel = {"typ": type(e).__name__, "meddelande": meddelande, "rad": rad}
+    if type(e) is NameError and e.name and ram is not None:
+        forslag = _forslag(e.name, {*ram.f_globals, *ram.f_locals})
+        if forslag:
+            fel["forslag"] = forslag
+    return fel
 
 _ns = {}
 
 def _kor(kod, cb, limit):
-    global _ns
+    global _ns, _kod
+    _kod = kod
     _ns = {"__name__": "__main__"}
     gammal = (sys.stdout, sys.stderr)
     sys.stdout = sys.stderr = _Ut(cb, limit)
@@ -213,7 +262,8 @@ def _snap(frame):
     return ut
 
 def _stega(kod, cb, limit, maxsteg):
-    global _ns
+    global _ns, _kod
+    _kod = kod
     _ns = {"__name__": "__main__"}
     gammal = (sys.stdout, sys.stderr)
     ut = _Ut(cb, limit)

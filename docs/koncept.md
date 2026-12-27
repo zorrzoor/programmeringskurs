@@ -158,7 +158,9 @@ senaste steget markeras.
   ✔ Nästan! Du fick 25 men uppgiften ville ha 30. Titta på raden med +.
 ```
 
-Förslaget "Menade du …?" är inte byggt än ([#266](https://github.com/zorrzoor/programmeringskurs/issues/266)).
+Förslaget "Menade du …?" visas bara när ett namn i programmet (eller en av Pythons vanliga funktioner) skiljer sig med en
+bokstav eller i stora och små bokstäver. Är likheten svagare, eller två namn lika nära, visas inget: ett felaktigt förslag
+är värre än inget.
 
 ### 4.5 Vem är du? (välj namn)
 
