@@ -68,7 +68,12 @@ ratta: {utdata: "Kallt", fall: [{varden: {temp: 25}, utdata: "Varmt"}, {varden: 
 ledtradar:
   - Du behöver if, elif och else, i den ordningen.
   - Börja med det varmaste villkoret (över 20), sedan över 10.
-  - "if temp > 20: Varmt, elif temp > 10: Lagom, else: Kallt, var och en med indragen print."
+  - |
+    Så här börjar kedjan. Fyll på med else och Kallt:
+    if temp > 20:
+        print("Varmt")
+    elif temp > 10:
+        print("Lagom")
 facit: |
   temp = 5
   if temp > 20:
@@ -89,7 +94,12 @@ ratta: {utdata: "Barn", fall: [{stdin: ["5"], utdata: "Gratis"}, {stdin: ["30"],
 ledtradar:
   - Läs in åldern som heltal och spara i en variabel.
   - Minsta gränsen först (under 7), sedan under 18, och else sist.
-  - "alder = int(input()), sedan if alder < 7: ..., elif alder < 18: ..., else: ..."
+  - |
+    Så här börjar programmet. Fyll på med Barn och Vuxen:
+    alder = int(input())
+    if alder < 7:
+        print("Gratis")
+    elif alder < 18:
 facit: |
   alder = int(input())
   if alder < 7:

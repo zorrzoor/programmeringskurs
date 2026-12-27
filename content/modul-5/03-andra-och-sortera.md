@@ -21,6 +21,7 @@ print("Anna" in namn)
 - `lista.remove(x)` tar bort det första `x` som finns.
 - `lista[1] = "ny"` byter ut ett element.
 - `sorted(lista)` (*sorterad*) ger en ny, sorterad lista (den gamla ändras inte), och `lista.sort()` sorterar den gamla på plats.
+- `append`, `remove` och `sort` ändrar listan på plats och ger inget nytt tillbaka. Skriv dem på en egen rad: `lista.append(x)`, inte `lista = lista.append(x)`. Då försvinner listan, och `lista` blir `None` (ingenting).
 - `x in lista` svarar `True` eller `False` på om `x` finns i listan.
 
 ```ruta

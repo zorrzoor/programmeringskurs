@@ -38,7 +38,10 @@ ratta: {utdata: "Skottår", fall: [{varden: {ar: 1900}, utdata: "Inte skottår"}
 ledtradar:
   - "Delbart med 4 betyder ar % 4 == 0."
   - "Du behöver and och or, och parenteser kring den första delen."
-  - "if (ar % 4 == 0 and ar % 100 != 0) or ar % 400 == 0: Skottår, annars Inte skottår."
+  - |
+    Så här börjar det. Fyll på med else och Inte skottår:
+    if (ar % 4 == 0 and ar % 100 != 0) or ar % 400 == 0:
+        print("Skottår")
 facit: |
   ar = 2024
   if (ar % 4 == 0 and ar % 100 != 0) or ar % 400 == 0:
@@ -57,7 +60,13 @@ ratta: {utdata: "5", fall: [{stdin: ["1200"], utdata: "10"}, {stdin: ["100"], ut
 ledtradar:
   - Läs in beloppet, och använd en if-kedja.
   - Börja med den största gränsen (1000), sedan 500, och else för resten.
-  - "belopp = int(input()), sedan if belopp >= 1000: print(10), elif belopp >= 500: print(5), else: print(0)."
+  - |
+    Så här börjar programmet. Fyll på med else och 0:
+    belopp = int(input())
+    if belopp >= 1000:
+        print(10)
+    elif belopp >= 500:
+        print(5)
 facit: |
   belopp = int(input())
   if belopp >= 1000:

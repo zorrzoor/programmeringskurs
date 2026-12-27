@@ -46,6 +46,8 @@ Kör koden. Vad betyder talet på varje rad?
 
 SQL har funktioner som räknar över flera rader: `COUNT(*)` (antal rader), `SUM(kolumn)` (summa), `AVG(kolumn)` (medelvärde), `MIN(kolumn)` och `MAX(kolumn)`.
 
+Använd `AVG` för medelvärden. När du delar två heltal i den här databasen försvinner decimalerna: `35 / 2` blir `17`, så `SUM(pris) / COUNT(*)` kan bli för lågt. `AVG(pris)` ger `17.5`.
+
 `GROUP BY kolumn` delar upp raderna i grupper efter kolumnen, och funktionerna räknas ut **per grupp**. `HAVING` är som `WHERE`, men för grupper: `HAVING COUNT(*) > 2` behåller bara grupper med fler än två rader.
 
 ```ruta

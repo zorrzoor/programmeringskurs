@@ -79,7 +79,13 @@ ratta: {funktion: antal_jamna, tester: [{in: [[1, 2, 3, 4]], ut: 2}, {in: [[5, 7
 ledtradar:
   - Gå igenom listan och räkna de tal som ar_jamnt säger är jämna.
   - Skapa en räknare före loopen och returnera den efter loopen.
-  - "antal = 0, for t in lista: if ar_jamnt(t): antal = antal + 1, och return antal."
+  - |
+    Så här kan det se ut inne i antal_jamna:
+    antal = 0
+    for t in lista:
+        if ar_jamnt(t):
+            antal = antal + 1
+    return antal
 facit: |
   def ar_jamnt(tal):
       return tal % 2 == 0

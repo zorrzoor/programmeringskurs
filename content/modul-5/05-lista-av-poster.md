@@ -62,7 +62,11 @@ ratta: {utdata: "Anna\nCia", fall: [{varden: {"personer": [{"namn": "Anna", "ald
 ledtradar:
   - Gå igenom listan, och kontrollera åldern för varje person.
   - Använd if med p["alder"] > 28 och skriv ut p["namn"].
-  - "for p in personer: if p[\"alder\"] > 28: print(p[\"namn\"])"
+  - |
+    Så här kan loopen se ut:
+    for p in personer:
+        if p["alder"] > 28:
+            print(p["namn"])
 facit: |
   personer = [
       {"namn": "Anna", "alder": 30},
@@ -86,7 +90,12 @@ ratta: {utdata: "160", fall: [{varden: {"varor": [{"namn": "kaffe", "pris": 61, 
 ledtradar:
   - Skapa en summavariabel före loopen och uppdatera den för varje vara.
   - Det varje vara kostar är pris gånger antal.
-  - "total = 0, for v in varor: total = total + v[\"pris\"] * v[\"antal\"], och print(total) efter loopen."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    total = 0
+    for v in varor:
+        total = total + v["pris"] * v["antal"]
+    print(total)
 facit: |
   varor = [
       {"namn": "kaffe", "pris": 30, "antal": 2},

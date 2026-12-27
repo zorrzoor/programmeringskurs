@@ -37,7 +37,12 @@ ratta: {"utdata": "14100", fall: [{varden: {"utgifter": [{"kategori": "mat", "be
 ledtradar:
   - "Gå igenom listan och lägg ihop beloppen."
   - "Varje utgift är ett uppslag: u[\"belopp\"] ger beloppet."
-  - "total = 0, for u in utgifter: total = total + u[\"belopp\"], och print(total) efteråt."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    total = 0
+    for u in utgifter:
+        total = total + u["belopp"]
+    print(total)
 facit: |
   utgifter = [
       {"kategori": "mat", "belopp": 2500},
@@ -86,7 +91,12 @@ ratta: {"funktion": "over_budget", "tester": [{"in": [{"mat": 10, "nöje": 20}, 
 ledtradar:
   - "Gå igenom kategorierna i summor och jämför med budget för samma kategori."
   - "Samla de som är över i en lista, och sortera den med sorted(...) när du returnerar."
-  - "if summor[k] > budget[k]: lista.append(k), och return sorted(lista)."
+  - |
+    Så här kan det se ut inne i funktionen, när lista = [] finns:
+    for k in summor:
+        if summor[k] > budget[k]:
+            lista.append(k)
+    return sorted(lista)
 facit: |
   def over_budget(summor, budget):
       lista = []
@@ -111,7 +121,12 @@ ratta: {"utdata": "hyra: 9000 av 9000\nmat: 3700 av 3500 ÖVER\nnöje: 800 av 50
 ledtradar:
   - "Gå igenom kategorierna i bokstavsordning med sorted(summor)."
   - "Bygg raden med en f-sträng, och lägg till ÖVER i en if om summan är större."
-  - "rad = f\"{k}: {summor[k]} av {budget[k]}\", och if summor[k] > budget[k]: rad = rad + \" ÖVER\"."
+  - |
+    Så här kan det se ut inne i loopen:
+    rad = f"{k}: {summor[k]} av {budget[k]}"
+    if summor[k] > budget[k]:
+        rad = rad + " ÖVER"
+    print(rad)
 facit: |
   summor = {"mat": 3700, "hyra": 9000, "nöje": 800, "transport": 600}
   budget = {"mat": 3500, "hyra": 9000, "nöje": 500, "transport": 1000}

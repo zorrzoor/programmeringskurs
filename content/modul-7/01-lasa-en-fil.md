@@ -71,10 +71,10 @@ Om filen inte finns får du felet `FileNotFoundError`. Kontrollera stavningen, o
 kod: |
   with open("namn.txt", encoding="utf-8") as fil:
       for rad in fil:
-          print(rad.strip().upper())
-alternativ: ["ANNA, BO, CIA, DAN, på varsin rad", "Anna Bo Cia Dan på en rad", "ANNA BO CIA DAN på en rad", "Ett felmeddelande"]
+          print(rad.strip() + "!")
+alternativ: ["Anna!, Bo!, Cia!, Dan!, på varsin rad", "Anna! Bo! Cia! Dan! på en rad", "Namnen på varsin rad, och ett enda ! sist", "Ett felmeddelande"]
 ratt: 0
-forklaring: "Loopen tar en rad i taget. strip tar bort radbytet och upper gör bokstäverna stora, och print skriver varje namn på en egen rad."
+forklaring: "Loopen tar en rad i taget. strip tar bort radbytet, så att utropstecknet hamnar direkt efter namnet, och print skriver varje namn på en egen rad."
 ```
 
 ## Din tur
@@ -89,7 +89,13 @@ ratta: {utdata: "4"}
 ledtradar:
   - Öppna filen med with open(...), och gå igenom raderna med en for-loop.
   - Skapa en räknare före loopen och öka den för varje rad. Skriv ut den efter loopen.
-  - "antal = 0, sedan with open(\"namn.txt\", encoding=\"utf-8\") as fil: och for rad in fil: antal = antal + 1, och print(antal) utan indrag."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    antal = 0
+    with open("namn.txt", encoding="utf-8") as fil:
+        for rad in fil:
+            antal = antal + 1
+    print(antal)
 facit: |
   antal = 0
   with open("namn.txt", encoding="utf-8") as fil:

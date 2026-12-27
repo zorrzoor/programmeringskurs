@@ -72,7 +72,12 @@ ratta: {utdata: "50"}
 ledtradar:
   - Skapa en variabel som börjar på 0 före loopen.
   - Lägg till varje element i variabeln inne i loopen.
-  - "total = 0, for p in poang: total = total + p, och print(total) efter loopen."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    total = 0
+    for p in poang:
+        total = total + p
+    print(total)
 facit: |
   poang = [12, 7, 20, 11]
   total = 0

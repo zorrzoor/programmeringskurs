@@ -11,7 +11,7 @@ Modulens sammanfattning: uppgifter som blandar listor, uppslag, loopar och val. 
 
 ```ovning
 id: m5-blandat-storst
-uppgift: "Skriv ut det största talet i listan `tal`, utan att använda funktionen `max`. Gå igenom listan och håll koll på det största hittills."
+uppgift: "Skriv ut det största talet i listan `tal`, genom att gå igenom listan med en loop och hålla koll på det största hittills. Python har en färdig funktion för det, `max`, som du lär dig i modul 6. Använd den inte här."
 krav: ["loop", "inte-anropa:max"]
 start: |
   tal = [4, 17, 9, 12]
@@ -19,7 +19,13 @@ ratta: {utdata: "17", fall: [{varden: {"tal": [9, 35, 19, 25]}, utdata: "35"}, {
 ledtradar:
   - Skapa en variabel för det största hittills, och starta den på det första elementet.
   - Jämför varje element med den, och byt ut den om elementet är större.
-  - "storst = tal[0], for t in tal: if t > storst: storst = t, och print(storst) efter loopen."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    storst = tal[0]
+    for t in tal:
+        if t > storst:
+            storst = t
+    print(storst)
 facit: |
   tal = [4, 17, 9, 12]
   storst = tal[0]
@@ -38,7 +44,13 @@ ratta: {utdata: "3", fall: [{varden: {"svar": ["nej", "ja", "nej"]}, utdata: "1"
 ledtradar:
   - Skapa en räknare som börjar på 0.
   - Gå igenom listan och öka räknaren när elementet är ja.
-  - "antal = 0, for s in svar: if s == \"ja\": antal = antal + 1, och print(antal)."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    antal = 0
+    for s in svar:
+        if s == "ja":
+            antal = antal + 1
+    print(antal)
 facit: |
   svar = ["ja", "nej", "ja", "kanske", "ja"]
   antal = 0
@@ -57,7 +69,12 @@ ratta: {utdata: "7.0", fall: [{varden: {"tal": [9, 17, 13, 21]}, utdata: "15.0"}
 ledtradar:
   - Du behöver summan av talen och antalet element.
   - Summera i en loop, och dela summan med len(tal).
-  - "total = 0, for t in tal: total = total + t, och print(total / len(tal))."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    total = 0
+    for t in tal:
+        total = total + t
+    print(total / len(tal))
 facit: |
   tal = [4, 8, 6, 10]
   total = 0

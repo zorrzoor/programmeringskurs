@@ -54,7 +54,12 @@ ratta: {utdata: "55"}
 ledtradar:
   - Skapa en variabel som börjar på 0 före loopen.
   - Lägg till varje tal i variabeln inne i loopen, och skriv ut efter loopen.
-  - "total = 0, for i in range(1, 11): total = total + i, och print(total) utan indrag."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    total = 0
+    for i in range(1, 11):
+        total = total + i
+    print(total)
 facit: |
   total = 0
   for i in range(1, 11):
@@ -72,7 +77,12 @@ ratta: {utdata: "120"}
 ledtradar:
   - Samma mönster som en summa, men du multiplicerar.
   - Startvärdet ska vara 1, eftersom 0 gånger något blir 0.
-  - "produkt = 1, for i in range(1, 6): produkt = produkt * i, och print(produkt) efter loopen."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    produkt = 1
+    for i in range(1, 6):
+        produkt = produkt * i
+    print(produkt)
 facit: |
   produkt = 1
   for i in range(1, 6):

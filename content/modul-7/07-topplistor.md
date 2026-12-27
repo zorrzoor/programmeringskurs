@@ -6,7 +6,7 @@ mal: "Efter den här lektionen kan du sortera grupper efter deras summa och gör
 ```ruta
 rubrik: Kort om CSV
 text: |
-  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av komma. Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
+  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av ett tecken (oftast komma). Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
 ```
 
 Samma fil som förut följer med.

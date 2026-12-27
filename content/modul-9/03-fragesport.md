@@ -18,7 +18,13 @@ ratta: {"utdata": "Vilken är Sveriges huvudstad?\nRätt!", fall: [{stdin: ["Gö
 ledtradar:
   - "Skriv ut frågan med print, och läs svaret med input()."
   - "Jämför svaret med \"Stockholm\" i en if, och använd else för fel."
-  - "svar = input(), if svar == \"Stockholm\": print(\"Rätt!\"), else: print(\"Fel!\")."
+  - |
+    Så här kan det se ut, efter raden som skriver ut frågan:
+    svar = input()
+    if svar == "Stockholm":
+        print("Rätt!")
+    else:
+        print("Fel!")
 facit: |
   print("Vilken är Sveriges huvudstad?")
   svar = input()
@@ -68,7 +74,14 @@ ratta: {"utdata": "Vilken är Sveriges huvudstad?\nRätt!\nVad är 2 + 2?\nFel!\
 ledtradar:
   - "Gå igenom fragor med en for-loop, och räkna poäng i en variabel som börjar på 0."
   - "Varje fråga är ett uppslag: f[\"fraga\"] och f[\"svar\"]."
-  - "print(f[\"fraga\"]), svar = input(), if ratta(svar, f[\"svar\"]): ... poang = poang + 1, och en f-sträng sist."
+  - |
+    Så här börjar loopen. Fyll på med else, och skriv ut poängen med en f-sträng efter loopen:
+    for f in fragor:
+        print(f["fraga"])
+        svar = input()
+        if ratta(svar, f["svar"]):
+            print("Rätt!")
+            poang = poang + 1
 facit: |
   fragor = [
       {"fraga": "Vilken är Sveriges huvudstad?", "svar": "Stockholm"},
@@ -145,7 +158,7 @@ facit: |
 
 ## Förbättra själv
 
-- Lägg till fler frågor, och ställ dem i slumpmässig ordning (modulen `random`, se lektionen Slumptal i den valfria modul 10).
+- Lägg till fler frågor, och ställ dem i slumpmässig ordning (modulen `random`, se lektionen [Slumptal](#/lektion/m10-slumptal) i den valfria modul 10).
 - Låt spelaren välja svar bland alternativ.
 - Spara högsta poäng i en fil (modul 7).
 

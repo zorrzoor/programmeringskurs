@@ -65,7 +65,7 @@ kod: |
   hej()
 alternativ: ["A, B", "B, A, A", "A, A, B", "B"]
 ratt: 1
-forklaring: "Definitionen skriver ingenting ut. Först körs print(B), sedan anropas hej() två gånger, och varje anrop skriver ut A."
+forklaring: "Definitionen skriver ingenting ut. Först körs print(\"B\"), sedan anropas hej() två gånger, och varje anrop skriver ut A."
 ```
 
 ## Din tur

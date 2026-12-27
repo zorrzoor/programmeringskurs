@@ -33,7 +33,11 @@ ratta: {funktion: pris_med_rabatt, tester: [{in: [1000], ut: 900}, {in: [500], u
 ledtradar:
   - Du behöver en if som jämför priset med 500.
   - 10 procents rabatt betyder att priset blir gånger 0.9.
-  - "if pris >= 500: return pris * 0.9, och annars return pris."
+  - |
+    Så här kan det se ut inne i funktionen:
+    if pris >= 500:
+        return pris * 0.9
+    return pris
 facit: |
   def pris_med_rabatt(pris):
       if pris >= 500:

@@ -7,7 +7,7 @@ tid: 60
 ```ruta
 rubrik: Kort om CSV
 text: |
-  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av komma. Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
+  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av ett tecken (oftast komma). Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
 ```
 
 Du bygger en rapport över arbetstimmar. Filen `arbetstid.csv` har en rad per dag, med antal timmar och vilket projekt du arbetade med. Den följer med varje steg.
@@ -121,6 +121,43 @@ facit: |
           per_projekt[p] = per_projekt.get(p, 0) + int(rad["timmar"])
   for p in sorted(per_projekt):
       print(f"{p}: {'#' * per_projekt[p]}")
+```
+
+## Steg 5: Sätt ihop allt
+
+Nu har du alla delarna. Det sista steget är ett enda program som läser filen, summerar, ritar staplarna och sparar hela rapporten. Utgå gärna från din kod i steg 3.
+
+```ovning
+id: m9-rapport-hela
+uppgift: "Skriv en fil `rapport.txt` med första raden `Totalt: 30 timmar` och sedan en rad per projekt, i bokstavsordning, med timmarna och en stapel med ett `#` per timme, på formen `app: 11 ###########`."
+start: |
+  import csv
+ratta: {"fil": "rapport.txt", "innehall": "Totalt: 30 timmar\napp: 11 ###########\nwebb: 19 ###################", fall: [{andra_tal: true, innehall: "Totalt: 65 timmar\napp: 24 ########################\nwebb: 41 #########################################"}]}
+ledtradar:
+  - "Börja som i steg 3: räkna totalen och timmarna per projekt medan du läser filen."
+  - "Skriv projekten i bokstavsordning med sorted(per_projekt), som i steg 4, men med ut.write i stället för print."
+  - |
+    Så här kan den sista delen se ut, när total och per_projekt är klara:
+    with open("rapport.txt", "w", encoding="utf-8") as ut:
+        ut.write(f"Totalt: {total} timmar\n")
+        for p in sorted(per_projekt):
+            ut.write(f"{p}: {per_projekt[p]} {'#' * per_projekt[p]}\n")
+facit: |
+  import csv
+
+  total = 0
+  per_projekt = {}
+  with open("arbetstid.csv", encoding="utf-8") as fil:
+      for rad in csv.DictReader(fil):
+          t = int(rad["timmar"])
+          total = total + t
+          p = rad["projekt"]
+          per_projekt[p] = per_projekt.get(p, 0) + t
+
+  with open("rapport.txt", "w", encoding="utf-8") as ut:
+      ut.write(f"Totalt: {total} timmar\n")
+      for p in sorted(per_projekt):
+          ut.write(f"{p}: {per_projekt[p]} {'#' * per_projekt[p]}\n")
 ```
 
 ## Förbättra själv

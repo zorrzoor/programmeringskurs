@@ -68,7 +68,13 @@ ratta: {utdata: "Udda", fall: [{stdin: ["8"], utdata: "Jämnt"}]}
 ledtradar:
   - Börja med att läsa in talet och göra om det till ett heltal.
   - "Jämnt betyder att resten vid delning med 2 är 0: tal % 2 == 0."
-  - "tal = int(input()), sedan if tal % 2 == 0: print(\"Jämnt\") och else: print(\"Udda\")."
+  - |
+    Så här kan det se ut:
+    tal = int(input())
+    if tal % 2 == 0:
+        print("Jämnt")
+    else:
+        print("Udda")
 facit: |
   tal = int(input())
   if tal % 2 == 0:

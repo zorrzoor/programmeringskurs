@@ -22,6 +22,8 @@ else:
 - `or` (eller): minst ett av dem måste stämma. `dag == "lördag" or dag == "söndag"`.
 - `not` (inte): vänder på svaret. `not har_kort` är sant om `har_kort` är falskt.
 
+Skriv hela jämförelsen på båda sidor. `dag == "lördag" or "söndag"` ger inget fel, men stämmer alltid, vilken dag det än är: Python läser `"söndag"` för sig, och en text som inte är tom räknas som sann.
+
 Du kan kombinera dem, och använda parenteser för att göra det tydligt.
 
 ```ruta
@@ -64,7 +66,10 @@ ratta: {utdata: "Lagom", fall: [{varden: {"temp": 10}, utdata: "Lagom"}, {varden
 ledtradar:
   - Du behöver två jämförelser som båda ska stämma.
   - Bind ihop dem med and i samma if-rad.
-  - "if temp >= 10 and temp <= 20: Lagom, annars (else) Inte lagom."
+  - |
+    Så här börjar det. Fyll på med else och Inte lagom:
+    if temp >= 10 and temp <= 20:
+        print("Lagom")
 facit: |
   temp = 15
   if temp >= 10 and temp <= 20:
@@ -83,7 +88,10 @@ ratta: {utdata: "Helg", fall: [{varden: {"dag": "söndag"}, utdata: "Helg"}, {va
 ledtradar:
   - Du behöver två jämförelser där minst en ska stämma.
   - Bind ihop dem med or.
-  - "if dag == \"lördag\" or dag == \"söndag\": Helg, annars Vardag."
+  - |
+    Så här börjar det. Fyll på med else och Vardag:
+    if dag == "lördag" or dag == "söndag":
+        print("Helg")
 facit: |
   dag = "lördag"
   if dag == "lördag" or dag == "söndag":
