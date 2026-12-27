@@ -49,6 +49,8 @@ text: |
   En CSV-fil kan öppnas i Excel, som då visar den som ett kalkylblad. Rubrikraden blir kolumnrubrikerna. I Python blir den nycklarna i varje rad.
 ```
 
+Vill du ha alla rader på en gång skriver du `list(csv.DictReader(fil))`. `list(...)` gör en vanlig lista av det som står inom parenteserna, så att du kan räkna raderna med `len` och hämta en rad på sin plats.
+
 ```forutsag
 kod: |
   import csv

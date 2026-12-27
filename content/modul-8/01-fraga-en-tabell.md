@@ -65,6 +65,8 @@ visa("SELECT * FROM varor")
 
 Kör koden. Varje rad är en vara: id, namn, kategori och pris.
 
+Stjärnan i `print(*rad)` delar upp raden i sina värden, som om du hade skrivit dem med komma emellan. Därför står det `1 kaffe dryck 30`. Utan stjärnan skrivs raden ut med parenteser och citattecken: `(1, 'kaffe', 'dryck', 30)`.
+
 ## SELECT och FROM
 
 `SELECT` anger **vilka kolumner** du vill ha, och `FROM` **vilken tabell**. Stjärnan `*` betyder alla kolumner. Du kan i stället räkna upp kolumner med komma emellan: `SELECT namn, pris FROM varor`. `SELECT DISTINCT kategori FROM varor` tar bort dubbletter.

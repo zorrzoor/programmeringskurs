@@ -262,7 +262,9 @@ function ovning(b: Extract<Block, { typ: "ovning" }>, ctx: Kontext, nr?: number)
   const hintKnapp = h("button", { type: "button", class: "sekundar" }, "Ledtråd (1 av 3)");
   hintKnapp.addEventListener("click", () => {
     if (visade >= 3) return;
-    ledtradar.append(h("li", {}, ...inline(b.ledtradar[visade] as string)));
+    // A hint over several rows is one row of text and then code, with its indentation kept (#276).
+    const [text = "", ...kod] = (b.ledtradar[visade] as string).trimEnd().split("\n");
+    ledtradar.append(h("li", {}, ...inline(text), kod.length ? h("pre", { class: "kod" }, h("code", {}, kod.join("\n"))) : null));
     visade += 1;
     hintKnapp.textContent = visade >= 3 ? "Inga fler ledtrådar" : `Ledtråd (${visade + 1} av 3)`;
     (hintKnapp as HTMLButtonElement).disabled = visade >= 3;

@@ -287,6 +287,16 @@ describe("ovning", () => {
     await tick();
     expect(r.querySelector(".fel-ruta")?.textContent).toContain("Division med noll");
   });
+  test("a hint over several rows shows its code with the indentation (#276)", () => {
+    const b = { ...OVNING, ledtradar: ["Så här:\nfor t in tal:\n    print(t)\n", "Tydligare", "Nästan svaret"] } as Block;
+    const r = renderBlock(b, ctx());
+    klicka(r, "Ledtråd");
+    klicka(r, "Ledtråd");
+    const [forsta, andra] = [...r.querySelectorAll("ol.ledtradar li")];
+    expect(forsta?.firstChild?.textContent).toBe("Så här:");
+    expect(forsta?.querySelector("pre code")?.textContent).toBe("for t in tal:\n    print(t)");
+    expect(andra?.querySelector("pre")).toBeNull();
+  });
   test("hints come one at a time, three in all", () => {
     const r = renderBlock(OVNING, ctx());
     expect(r.querySelectorAll("ol.ledtradar li")).toHaveLength(0);

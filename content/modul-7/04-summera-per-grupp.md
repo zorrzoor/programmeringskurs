@@ -6,7 +6,7 @@ mal: Efter den här lektionen kan du summera en kolumn per grupp, till exempel t
 ```ruta
 rubrik: Kort om CSV
 text: |
-  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av komma. Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
+  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av ett tecken (oftast komma). Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
 ```
 
 Samma fil som förut följer med.
@@ -107,7 +107,12 @@ ratta: {utdata: "kaffe", fall: [{byt: {"te,2,25": "te,5,25", "te,1,25": "te,4,25
 ledtradar:
   - Börja med att räkna ut omsättningen per vara, precis som i förra uppgiften.
   - Gå sedan igenom uppslaget och håll reda på den vara som har störst summa.
-  - "Sätt basta = \"\" före loopen. I loopen: if basta == \"\" or summor[vara] > summor[basta]: basta = vara"
+  - |
+    När summorna är klara kan det se ut så här. Skriv ut basta efter loopen:
+    basta = ""
+    for vara in summor:
+        if basta == "" or summor[vara] > summor[basta]:
+            basta = vara
 facit: |
   import csv
 

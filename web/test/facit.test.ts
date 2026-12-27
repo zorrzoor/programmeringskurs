@@ -164,3 +164,22 @@ test("stepping through the course's code only goes backwards in loops", () => {
   expect(antal).toBeGreaterThan(200);
   expect(bakat).toEqual([]);
 });
+
+// #276: a learner who copies a hint must not get a syntax error for it.
+describe("hints with code", () => {
+  const ledtradar = ovningar.flatMap(({ b }) => (b.typ === "ovning" ? b.ledtradar.map((text) => ({ id: b.id, text })) : []));
+  test("the code in a hint over several rows is valid Python", () => {
+    const flera = ledtradar.filter((l) => l.text.trimEnd().includes("\n"));
+    expect(flera.length).toBeGreaterThan(30);
+    const fel = flera.filter(({ text }) => {
+      // A hint may stop at the head of the next branch, for the learner to fill in.
+      const kod = text.trimEnd().split("\n").slice(1).join("\n").replace(/:$/, ": ...");
+      return e.run(`import ast\nast.parse(${JSON.stringify(kod)})`).fel;
+    });
+    expect(fel).toEqual([]);
+  });
+  test("no hint squeezes several rows of code into one", () => {
+    const ihop = /\b(for|while|with|if)\b[^:]*: (for|while|with|if)\b|= [^,]+, (for|while|if)\b[^:]*:/;
+    expect(ledtradar.filter((l) => l.text.split("\n").some((r) => ihop.test(r)))).toEqual([]);
+  });
+});

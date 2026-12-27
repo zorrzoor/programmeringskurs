@@ -6,7 +6,7 @@ mal: "Efter den här lektionen kan du läsa en CSV-fil som har semikolon och dec
 ```ruta
 rubrik: Kort om CSV
 text: |
-  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av komma. Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
+  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av ett tecken (oftast komma). Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
 ```
 
 I den här lektionen följer filen `lon.csv` med, sparad som en svensk Excel skulle spara den.

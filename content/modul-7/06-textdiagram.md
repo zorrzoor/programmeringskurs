@@ -6,7 +6,7 @@ mal: Efter den här lektionen kan du rita ett stapeldiagram med text, där varje
 ```ruta
 rubrik: Kort om CSV
 text: |
-  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av komma. Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
+  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av ett tecken (oftast komma). Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
 ```
 
 Samma fil som förut följer med.
@@ -69,7 +69,7 @@ start: |
 ratta: {utdata: "kaffe: ############\nte: #######\nbulle: ######", fall: [{andra_tal: true, utdata: "kaffe: #############################################################\nte: ########################################\nbulle: ###########################"}]}
 ledtradar:
   - Räkna först ut omsättningen per vara, till exempel 120 för kaffe.
-  - Antalet staplar får du med summa // 10.
+  - "Antalet # i stapeln får du med summa // 10."
   - "print(f\"{vara}: {'#' * (summa // 10)}\") inne i loopen över uppslaget."
 facit: |
   import csv

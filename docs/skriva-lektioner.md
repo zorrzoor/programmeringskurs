@@ -96,6 +96,17 @@ facit: |
 ```
 ````
 
+Ska en ledtråd visa kod på flera rader, skriv den med `|`: första raden är text och resten visas som kod, med indragen
+kvar. Skriv aldrig ihop flera rader kod till en (`for t in tal: if t > 3: ...`): den som skriver av det får ett fel.
+
+```yaml
+  - |
+    Så här kan loopen se ut:
+    for t in tal:
+        if t > 3:
+            print(t)
+```
+
 **Rättning** (`ratta`) kontrollerar **beteende**, inte exakt kod. Välj en av tre:
 
 | Skrivsätt | Betyder |

@@ -83,7 +83,12 @@ ratta: {funktion: storst, tester: [{in: [3, 7], ut: 7}, {in: [9, 2], ut: 9}, {in
 ledtradar:
   - Jämför a och b med en if, och returnera det ena eller andra.
   - Du kan ha två return, ett i if och ett i else.
-  - "if a > b: return a, annars (else) return b."
+  - |
+    Så här kan det se ut inne i funktionen:
+    if a > b:
+        return a
+    else:
+        return b
 facit: |
   def storst(a, b):
       if a > b:

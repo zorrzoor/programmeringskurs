@@ -35,7 +35,13 @@ ratta: {utdata: "110"}
 ledtradar:
   - Du behöver både en summa och ett villkor för att välja ut de jämna talen.
   - Ett tal är jämnt om resten vid delning med 2 är 0.
-  - "total = 0, for i in range(1, 21): if i % 2 == 0: total = total + i, och print(total) efter loopen."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    total = 0
+    for i in range(1, 21):
+        if i % 2 == 0:
+            total = total + i
+    print(total)
 facit: |
   total = 0
   for i in range(1, 21):
@@ -54,7 +60,11 @@ ratta: {utdata: "1\n2\nFizz\n4\n5\nFizz\n7\n8\nFizz\n10\n11\nFizz\n13\n14\nFizz"
 ledtradar:
   - Loopa över 1 till 15, och välj vad som ska skrivas ut för varje tal.
   - Delbart med 3 betyder i % 3 == 0.
-  - "for i in range(1, 16): if i % 3 == 0: print(\"Fizz\"), annars (else) print(i)."
+  - |
+    Så här börjar loopen. Fyll på med else och själva talet:
+    for i in range(1, 16):
+        if i % 3 == 0:
+            print("Fizz")
 facit: |
   for i in range(1, 16):
       if i % 3 == 0:

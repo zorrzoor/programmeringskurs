@@ -53,7 +53,13 @@ ratta: {utdata: "5\n4\n3\n2\n1\nStart!"}
 ledtradar:
   - Skapa en variabel som börjar på 5, och loopa så länge den är större än 0.
   - Skriv ut variabeln i loopen och minska den med 1 för varje varv.
-  - "n = 5, while n > 0: print(n) och n = n - 1, och sist print(\"Start!\") utan indrag."
+  - |
+    Så här kan det se ut. Sista raden har inget indrag:
+    n = 5
+    while n > 0:
+        print(n)
+        n = n - 1
+    print("Start!")
 facit: |
   n = 5
   while n > 0:

@@ -59,7 +59,12 @@ krav: ["continue"]
 ledtradar:
   - Loopa över 1 till 10, och kontrollera om talet är 5.
   - Är talet 5 ska du hoppa över resten av varvet med continue.
-  - "for i in range(1, 11): if i == 5: continue, och sedan print(i), alla med rätt indrag."
+  - |
+    Så här kan det se ut:
+    for i in range(1, 11):
+        if i == 5:
+            continue
+        print(i)
 facit: |
   for i in range(1, 11):
       if i == 5:
@@ -77,7 +82,12 @@ krav: ["break"]
 ledtradar:
   - Loopa över ett stort område, till exempel range(1, 100).
   - Kontrollera om talet är större än 4 och avbryt då.
-  - "for i in range(1, 100): if i > 4: break, och print(i) efter if-satsen."
+  - |
+    Så här kan det se ut:
+    for i in range(1, 100):
+        if i > 4:
+            break
+        print(i)
 facit: |
   for i in range(1, 100):
       if i > 4:

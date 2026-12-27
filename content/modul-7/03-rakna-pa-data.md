@@ -6,7 +6,7 @@ mal: Efter den här lektionen kan du räkna ut summor och medelvärden från en 
 ```ruta
 rubrik: Kort om CSV
 text: |
-  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av komma. Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
+  En CSV-fil är en tabell som textfil, med en rad per rad och kolumnerna åtskilda av ett tecken (oftast komma). Mer om CSV och Excel finns i lektionen [Tabeller i CSV-filer](#/lektion/m7-csv).
 ```
 
 Samma fil som i förra lektionen följer med här.
@@ -101,7 +101,12 @@ ratta: {utdata: "kaffe", fall: [{byt: {"bulle,4,15": "bulle,4,120"}, utdata: "bu
 ledtradar:
   - Håll reda på det högsta priset hittills och vilken vara det hör till.
   - Börja med ett lågt pris, till exempel 0, och uppdatera båda när du hittar ett högre.
-  - "if pris > hogsta: hogsta = pris och dyrast = rad[\"vara\"], och print(dyrast) efter loopen."
+  - |
+    Så här kan det se ut inne i loopen. Skriv ut dyrast efter den:
+    pris = int(rad["pris"])
+    if pris > hogsta:
+        hogsta = pris
+        dyrast = rad["vara"]
 facit: |
   import csv
 

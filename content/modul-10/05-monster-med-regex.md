@@ -106,7 +106,11 @@ ratta: {"funktion": "har_datum", "tester": [{"in": ["Mötet är 2026-10-18 klock
 ledtradar:
   - "re.search ger None om mönstret inte finns, och då är villkoret i en if falskt."
   - "Mönstret är fyra siffror, bindestreck, två siffror, bindestreck, två siffror."
-  - "if re.search(r\"\\d{4}-\\d{2}-\\d{2}\", text): return True, och return False efteråt."
+  - |
+    Så här kan det se ut inne i funktionen:
+    if re.search(r"\d{4}-\d{2}-\d{2}", text):
+        return True
+    return False
 facit: |
   import re
 

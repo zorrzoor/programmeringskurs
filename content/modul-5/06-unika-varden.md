@@ -84,7 +84,12 @@ ratta: {"utdata": "[3, 1, 2]", fall: [{varden: {"tal": [7, 3, 7, 5, 3]}, utdata:
 ledtradar:
   - "En mängd tappar ordningen, så du behöver en lista också. Använd mängden för att komma ihåg vad du har sett."
   - "Gå igenom listan, och lägg bara till värden som inte redan finns i mängden."
-  - "if x not in sedda: sedda.add(x) och ny.append(x) i loopen, och print(ny) efteråt."
+  - |
+    Så här kan loopen se ut. Skapa sedda och ny före den, och skriv ut ny efter den:
+    for x in tal:
+        if x not in sedda:
+            sedda.add(x)
+            ny.append(x)
 facit: |
   tal = [3, 1, 3, 2, 1]
   sedda = set()

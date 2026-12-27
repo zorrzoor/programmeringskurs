@@ -95,41 +95,6 @@ facit: |
 ```
 
 ```ovning
-id: m5-gruppera-minst
-uppgift: "Posterna i `personer` finns redan. Skriv ut namnet på den stad som har minst antal personer."
-start: |
-  # personerna finns redan
-  personer = [
-      {"namn": "Anna", "stad": "Lund"},
-      {"namn": "Bo", "stad": "Umeå"},
-      {"namn": "Cia", "stad": "Lund"},
-      {"namn": "Dan", "stad": "Malmö"},
-      {"namn": "Eva", "stad": "Umeå"},
-  ]
-ratta: {"utdata": "Malmö", fall: [{varden: {"personer": [{"namn": "Annaa", "stad": "Lunda"}, {"namn": "Boa", "stad": "Umeåa"}, {"namn": "Ciaa", "stad": "Lunda"}, {"namn": "Dana", "stad": "Malmöa"}, {"namn": "Evaa", "stad": "Umeåa"}]}, utdata: "Malmöa"}, {varden: {"personer": [{"namn": "Anna", "stad": "Lund"}, {"namn": "Bo", "stad": "Malmö"}, {"namn": "Cia", "stad": "Göteborg"}, {"namn": "Dan", "stad": "Lund"}, {"namn": "Eva", "stad": "Malmö"}, {"namn": "Finn", "stad": "Lund"}, {"namn": "Gun", "stad": "Göteborg"}, {"namn": "Hugo", "stad": "Malmö"}]}, utdata: "Göteborg"}]}
-ledtradar:
-  - "Gruppera först, och leta sedan upp gruppen med kortast lista."
-  - "len(grupper[stad]) är antalet personer i staden. Håll reda på den minsta hittills."
-  - "if minst == \"\" or len(grupper[stad]) < len(grupper[minst]): minst = stad"
-facit: |
-  personer = [
-      {"namn": "Anna", "stad": "Lund"},
-      {"namn": "Bo", "stad": "Umeå"},
-      {"namn": "Cia", "stad": "Lund"},
-      {"namn": "Dan", "stad": "Malmö"},
-      {"namn": "Eva", "stad": "Umeå"},
-  ]
-  grupper = {}
-  for p in personer:
-      grupper.setdefault(p["stad"], []).append(p["namn"])
-  minst = ""
-  for stad in grupper:
-      if minst == "" or len(grupper[stad]) < len(grupper[minst]):
-          minst = stad
-  print(minst)
-```
-
-```ovning
 id: m5-gruppera-antal
 uppgift: "Posterna i `personer` finns redan. Skriv ut hur många personer det finns i varje stad, på formen `Lund: 2`, en stad per rad i bokstavsordning."
 start: |
@@ -161,8 +126,48 @@ facit: |
       print(f"{stad}: {len(grupper[stad])}")
 ```
 
+```ovning
+id: m5-gruppera-minst
+uppgift: "Posterna i `personer` finns redan. Skriv ut namnet på den stad som har minst antal personer."
+start: |
+  # personerna finns redan
+  personer = [
+      {"namn": "Anna", "stad": "Lund"},
+      {"namn": "Bo", "stad": "Umeå"},
+      {"namn": "Cia", "stad": "Lund"},
+      {"namn": "Dan", "stad": "Malmö"},
+      {"namn": "Eva", "stad": "Umeå"},
+  ]
+ratta: {"utdata": "Malmö", fall: [{varden: {"personer": [{"namn": "Annaa", "stad": "Lunda"}, {"namn": "Boa", "stad": "Umeåa"}, {"namn": "Ciaa", "stad": "Lunda"}, {"namn": "Dana", "stad": "Malmöa"}, {"namn": "Evaa", "stad": "Umeåa"}]}, utdata: "Malmöa"}, {varden: {"personer": [{"namn": "Anna", "stad": "Lund"}, {"namn": "Bo", "stad": "Malmö"}, {"namn": "Cia", "stad": "Göteborg"}, {"namn": "Dan", "stad": "Lund"}, {"namn": "Eva", "stad": "Malmö"}, {"namn": "Finn", "stad": "Lund"}, {"namn": "Gun", "stad": "Göteborg"}, {"namn": "Hugo", "stad": "Malmö"}]}, utdata: "Göteborg"}]}
+ledtradar:
+  - "Gruppera först, och leta sedan upp gruppen med kortast lista."
+  - "len(grupper[stad]) är antalet personer i staden. Håll reda på den minsta hittills i en variabel, och börja med minst = \"\", en tom text som betyder att du inte har valt någon stad än."
+  - |
+    När grupperna är klara kan det se ut så här. Skriv ut minst efter loopen:
+    minst = ""
+    for stad in grupper:
+        if minst == "" or len(grupper[stad]) < len(grupper[minst]):
+            minst = stad
+facit: |
+  personer = [
+      {"namn": "Anna", "stad": "Lund"},
+      {"namn": "Bo", "stad": "Umeå"},
+      {"namn": "Cia", "stad": "Lund"},
+      {"namn": "Dan", "stad": "Malmö"},
+      {"namn": "Eva", "stad": "Umeå"},
+  ]
+  grupper = {}
+  for p in personer:
+      grupper.setdefault(p["stad"], []).append(p["namn"])
+  minst = ""
+  for stad in grupper:
+      if minst == "" or len(grupper[stad]) < len(grupper[minst]):
+          minst = stad
+  print(minst)
+```
+
 ## Det här lärde du dig
 
 - Ett uppslag med listor samlar flera värden under en nyckel: `grupper.setdefault(nyckel, []).append(x)`.
 - `", ".join(lista)` sätter ihop en lista med text till en enda text.
-- Det är samma idé som att dela in raderna i grupper, men varje grupp samlar själva posterna.
+- Det liknar en pivottabell, men varje grupp samlar själva posterna i stället för en summa.
